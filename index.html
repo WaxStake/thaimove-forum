@@ -730,14 +730,14 @@
   </div>
 
   <!-- Modal 8: Admin PIN Verification Modal -->
-  <div id="adminPinModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div id="adminPinModal" onclick="if(event.target===this) closeModal('adminPinModal')" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden animate-fade-in">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-shield-halved text-amber-400"></i>
           <h3 class="font-bold text-base">เข้าสู่ระบบผู้ดูแล (Admin)</h3>
         </div>
-        <button onclick="closeModal('adminPinModal')" class="text-slate-400 hover:text-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+        <button type="button" onclick="closeModal('adminPinModal')" class="text-slate-400 hover:text-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" title="ปิดหน้าต่าง">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -755,7 +755,7 @@
           </div>
         </div>
         <div class="flex items-center justify-end gap-2">
-          <button type="button" onclick="closeModal('adminPinModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">ยกเลิก</button>
+          <button type="button" onclick="closeModal('adminPinModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">ปิดหน้าต่าง</button>
           <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm cursor-pointer">
             <i class="fa-solid fa-unlock-keyhole mr-1"></i> ยืนยันเข้าสู่ Admin
           </button>
@@ -764,23 +764,26 @@
     </div>
   </div>
 
-  <!-- Modal 9: Admin Dashboard Modal (Members, Manual Token, Top-up History, QR Settings) -->
-  <div id="adminPanelModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-2 sm:p-4">
+  <!-- Modal 9: Admin Dashboard Modal (Members, Manual Token, Top-up History, Admin & QR Settings) -->
+  <div id="adminPanelModal" onclick="if(event.target===this) closeModal('adminPanelModal')" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-2 sm:p-4">
     <div class="bg-white rounded-2xl max-w-5xl w-full shadow-2xl overflow-hidden animate-fade-in flex flex-col max-h-[92vh]">
       <!-- Header -->
-      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center text-base font-bold">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center text-base font-bold shrink-0">
             <i class="fa-solid fa-user-shield"></i>
           </div>
-          <div>
-            <h3 class="font-bold text-base leading-tight">ระบบผู้ดูแล (Admin Panel) — ThaiMove Forum</h3>
-            <p class="text-[11px] text-slate-400">จัดการสมาชิก, เพิ่ม/ลด Token แบบ Manual, ตรวจสอบการเติมเงิน และตั้งค่า QR รับเงิน</p>
+          <div class="min-w-0">
+            <h3 class="font-bold text-base leading-tight truncate">ระบบผู้ดูแล (Admin Panel) — <span id="adminHeaderNameDisplay">ThaiMove Forum</span></h3>
+            <p class="text-[11px] text-slate-400 truncate">จัดการสมาชิก, เพิ่ม/ลด Token แบบ Manual, ตรวจสอบการเติมเงิน และแก้ไขข้อมูล Admin</p>
           </div>
         </div>
-        <button onclick="closeModal('adminPanelModal')" class="text-slate-400 hover:text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-800 cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="closeModal('adminPanelModal')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+            <span>ปิดหน้าต่าง</span>
+          </button>
+        </div>
       </div>
 
       <!-- Summary Stats -->
@@ -803,6 +806,22 @@
         </div>
       </div>
 
+      <!-- Firestore Permission Diagnostic Banner (แสดงอัตโนมัติเมื่อ Firebase ปฏิเสธสิทธิ์เขียนข้อมูล) -->
+      <div id="adminPermissionBanner" class="hidden mx-6 mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 space-y-2 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+            <span id="adminPermissionErrorText">Firebase Firestore ปฏิเสธสิทธิ์การเขียนข้อมูล — กรุณาอัปเดต Firestore Rules ใน Firebase Console เพื่อให้ Admin บันทึกข้อมูลข้ามเครื่องได้</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="copyRecommendedFirestoreRules()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer">
+              <i class="fa-solid fa-copy mr-1"></i>คัดลอก Firestore Rules
+            </button>
+            <button type="button" onclick="document.getElementById('adminPermissionBanner').classList.add('hidden')" class="px-2 py-1 rounded-lg border border-amber-300 text-amber-800 hover:bg-amber-100 cursor-pointer">ซ่อน</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Admin Sub-Tabs -->
       <div class="px-6 pt-3 bg-white border-b border-slate-200 flex flex-wrap gap-2 shrink-0">
         <button id="adminTabBtnMembers" onclick="switchAdminTab('MEMBERS')" class="px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-blue-600 text-blue-600 cursor-pointer">
@@ -812,7 +831,7 @@
           <i class="fa-solid fa-receipt mr-1"></i> ประวัติการเติม / หัก Token
         </button>
         <button id="adminTabBtnSettings" onclick="switchAdminTab('SETTINGS')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 cursor-pointer">
-          <i class="fa-solid fa-qrcode mr-1"></i> ตั้งค่า QR รับเงิน &amp; รหัส Admin
+          <i class="fa-solid fa-user-pen mr-1"></i> แก้ไขข้อมูล Admin &amp; ตั้งค่า QR
         </button>
       </div>
 
@@ -849,11 +868,21 @@
           <div id="adminTransactionsList" class="space-y-2.5"></div>
         </div>
 
-        <!-- Tab 3: Payment QR & Admin PIN Settings -->
+        <!-- Tab 3: Admin Profile & Payment QR Settings -->
         <div id="adminTabSettings" class="hidden">
-          <form onsubmit="handleSaveAdminSettings(event)" class="max-w-lg space-y-4">
+          <form onsubmit="handleSaveAdminSettings(event)" class="max-w-xl space-y-4">
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-800">
-              <i class="fa-solid fa-circle-info mr-1"></i> ข้อมูล PromptPay ด้านล่างจะถูกนำไปสร้างเป็น <strong>QR Code รับเงินเติม Token อัตโนมัติ (1 บาท = 1 Token)</strong> สำหรับผู้ให้บริการทุกคนทันที
+              <i class="fa-solid fa-circle-info mr-1"></i> แก้ไขข้อมูลผู้ดูแลระบบ รหัส Admin PIN และบัญชี PromptPay สำหรับสร้าง <strong>QR Code รับเงินเติม Token อัตโนมัติ (1 บาท = 1 Token)</strong>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ดูแลระบบ (Admin Name) *</label>
+                <input type="text" id="adminNameInput" required placeholder="เช่น แอดมิน ThaiMove" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ช่องทางติดต่อ Admin (เบอร์โทร / Line)</label>
+                <input type="text" id="adminContactInput" placeholder="เช่น 081-234-5678 หรือ @thaimove" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm">
+              </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">หมายเลขพร้อมเพย์ (เบอร์มือถือ 10 หลัก หรือ เลขบัตรประชาชน/ผู้เสียภาษี 13 หลัก) *</label>
@@ -865,13 +894,29 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเข้าหน้า Admin (Admin PIN) *</label>
-              <input type="text" id="adminPinSettingInput" required minlength="4" placeholder="เช่น 123456" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono">
+              <div class="relative">
+                <input type="password" id="adminPinSettingInput" required minlength="4" placeholder="เช่น 123456" class="w-full pl-3.5 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm font-mono">
+                <button type="button" onclick="togglePasswordVisibility('adminPinSettingInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer" title="แสดง/ซ่อนรหัส PIN">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
             </div>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm cursor-pointer">
-              <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกการตั้งค่าระบบ
-            </button>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="submit" id="saveAdminSettingsBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm cursor-pointer">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกข้อมูล Admin และตั้งค่าระบบ
+              </button>
+            </div>
           </form>
         </div>
+      </div>
+
+      <!-- Footer with Close Window Button -->
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-500">กดปุ่ม ESC หรือคลิกปุ่มด้านขวาเพื่อปิดหน้าต่างผู้ดูแล</span>
+        <button type="button" onclick="closeModal('adminPanelModal')" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+          <span>ปิดหน้าต่าง</span>
+        </button>
       </div>
     </div>
   </div>
@@ -930,6 +975,29 @@
     const TOKEN_COST_PER_ACTION = 1;
     const TOKEN_PRICE_BAHT = 1;
 
+    const RECOMMENDED_FIRESTORE_RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if true;
+    }
+    match /threads/{threadId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null;
+    }
+    match /presence/{sessionId} {
+      allow read, write: if true;
+    }
+    match /tokenTransactions/{txId} {
+      allow read, write: if true;
+    }
+    match /settings/{docId} {
+      allow read, write: if true;
+    }
+  }
+}`;
+
     const CATEGORIES = [
       { id: 'ALL', name: 'ทั้งหมด', icon: 'fa-border-all' },
       { id: 'PICKUP', name: 'รถกระบะรับจ้าง', icon: 'fa-truck-pickup' },
@@ -962,6 +1030,24 @@
       }
     ];
 
+    // โหลดค่าตั้งต้นของ Admin จาก localStorage (หากมี) เพื่อให้ใช้งานได้ทันทีก่อนซิงค์กับ Firestore
+    function loadSavedPaymentSettings() {
+      const defaults = {
+        adminName: 'ผู้ดูแลระบบ ThaiMove',
+        adminContact: '',
+        promptPayId: '0812345678',
+        accountName: 'ThaiMove Forum',
+        adminPin: '123456'
+      };
+      try {
+        const raw = localStorage.getItem('thaimove_payment_settings');
+        if (raw) {
+          return { ...defaults, ...JSON.parse(raw) };
+        }
+      } catch {}
+      return defaults;
+    }
+
     // Global State
     let auth = null;
     let db = null;
@@ -971,11 +1057,7 @@
     let providersById = {}; // แผนที่ข้อมูลผู้ให้บริการตาม uid สำหรับแสดงในหน้าจอเสนอราคา
     let threads = [];
     let tokenTransactions = []; // ประวัติการเติมและหัก Token ทั้งหมด
-    let paymentSettings = {
-      promptPayId: '0812345678',
-      accountName: 'ThaiMove Forum',
-      adminPin: '123456'
-    };
+    let paymentSettings = loadSavedPaymentSettings();
     let isAdminSessionUnlocked = false;
     let activeAdminTab = 'MEMBERS';
     let currentTopupRef = '';
@@ -1031,7 +1113,7 @@
       toastTimeout = setTimeout(() => {
         box.classList.add('hidden');
         box.classList.remove('flex');
-      }, 3400);
+      }, 3800);
     }
 
     function openModal(id) {
@@ -1054,6 +1136,16 @@
         editingThreadId = null;
       }
     };
+
+    // รองรับปุ่ม Escape เพื่อปิดหน้าต่าง Admin Modal ได้ทันที
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!document.getElementById('adminPinModal')?.classList.contains('hidden')) {
+        window.closeModal('adminPinModal');
+      } else if (!document.getElementById('adminPanelModal')?.classList.contains('hidden')) {
+        window.closeModal('adminPanelModal');
+      }
+    });
 
     window.openLightbox = function(src) {
       const img = document.getElementById('lightboxImage');
@@ -1127,18 +1219,20 @@
       try {
         await setDoc(doc(db, 'users', currentUser.uid), { tokens: nextBalance }, { merge: true });
         currentUser.tokens = nextBalance;
-        await addDoc(collection(db, 'tokenTransactions'), {
-          uid: currentUser.uid,
-          userName: currentUser.name || currentUser.email || '-',
-          userEmail: currentUser.email || '-',
-          type: 'DEDUCT',
-          amount: -TOKEN_COST_PER_ACTION,
-          baht: 0,
-          balanceAfter: nextBalance,
-          note: actionDescription,
-          createdAt: new Date().toLocaleString('th-TH'),
-          timestamp: Date.now()
-        });
+        try {
+          await addDoc(collection(db, 'tokenTransactions'), {
+            uid: currentUser.uid,
+            userName: currentUser.name || currentUser.email || '-',
+            userEmail: currentUser.email || '-',
+            type: 'DEDUCT',
+            amount: -TOKEN_COST_PER_ACTION,
+            baht: 0,
+            balanceAfter: nextBalance,
+            note: actionDescription,
+            createdAt: new Date().toLocaleString('th-TH'),
+            timestamp: Date.now()
+          });
+        } catch {}
         renderNavbar();
         return true;
       } catch (err) {
@@ -1274,7 +1368,7 @@
         await setDoc(doc(db, 'users', currentUser.uid), { tokens: nextBal }, { merge: true });
         currentUser.tokens = nextBal;
 
-        await addDoc(collection(db, 'tokenTransactions'), {
+        const txRecord = {
           uid: currentUser.uid,
           userName: currentUser.name || currentUser.email || '-',
           userEmail: currentUser.email || '-',
@@ -1287,7 +1381,13 @@
           note: `เติมเงินผ่าน QR Code อัตโนมัติ (${baht} บาท)`,
           createdAt: new Date().toLocaleString('th-TH'),
           timestamp: Date.now()
-        });
+        };
+
+        try {
+          await addDoc(collection(db, 'tokenTransactions'), txRecord);
+        } catch {
+          tokenTransactions.unshift({ id: 'local_' + Date.now(), ...txRecord });
+        }
 
         const balEl = document.getElementById('topupCurrentBalance');
         if (balEl) balEl.textContent = nextBal;
@@ -1339,6 +1439,33 @@
     }
 
     // ==================== ADMIN PANEL SYSTEM ====================
+    function showAdminPermissionWarning(detailMessage) {
+      const banner = document.getElementById('adminPermissionBanner');
+      const textEl = document.getElementById('adminPermissionErrorText');
+      if (textEl && detailMessage) {
+        textEl.textContent = detailMessage;
+      }
+      if (banner) {
+        banner.classList.remove('hidden');
+      }
+    }
+
+    window.copyRecommendedFirestoreRules = function() {
+      const tempArea = document.createElement('textarea');
+      tempArea.value = RECOMMENDED_FIRESTORE_RULES;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอก Firestore Rules แล้ว นำไปวางที่ Firebase Console > Firestore > Rules และกด Publish', 'success');
+      } catch {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้', 'error');
+      }
+      document.body.removeChild(tempArea);
+    };
+
     function isCurrentUserAdmin() {
       return isAdminSessionUnlocked || (currentUser && (currentUser.role === 'ADMIN' || currentUser.isAdmin === true));
     }
@@ -1368,14 +1495,24 @@
       showToast('เข้าสู่ระบบผู้ดูแล (Admin) เรียบร้อยแล้ว', 'success');
     };
 
-    function openAdminPanel() {
+    function syncAdminSettingsForm() {
+      const headerName = document.getElementById('adminHeaderNameDisplay');
+      const nameInput = document.getElementById('adminNameInput');
+      const contactInput = document.getElementById('adminContactInput');
       const ppInput = document.getElementById('adminPromptPayInput');
       const accInput = document.getElementById('adminAccountNameInput');
       const pinInput = document.getElementById('adminPinSettingInput');
+
+      if (headerName) headerName.textContent = paymentSettings.adminName || 'ThaiMove Forum';
+      if (nameInput) nameInput.value = paymentSettings.adminName || 'ผู้ดูแลระบบ ThaiMove';
+      if (contactInput) contactInput.value = paymentSettings.adminContact || '';
       if (ppInput) ppInput.value = paymentSettings.promptPayId || '0812345678';
       if (accInput) accInput.value = paymentSettings.accountName || 'ThaiMove Forum';
       if (pinInput) pinInput.value = paymentSettings.adminPin || '123456';
+    }
 
+    function openAdminPanel() {
+      syncAdminSettingsForm();
       updateAdminStats();
       renderAdminMembers();
       renderAdminTransactions();
@@ -1401,6 +1538,9 @@
         }
         if (pane) pane.classList.toggle('hidden', !active);
       });
+      if (tab === 'SETTINGS') {
+        syncAdminSettingsForm();
+      }
     };
 
     function updateAdminStats() {
@@ -1460,11 +1600,13 @@
               <button type="button" onclick="adminAdjustUserTokens('${escapeHtml(u.uid)}', 10, 'Admin เพิ่ม +10 Token')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">+10</button>
               <button type="button" onclick="adminAdjustUserTokens('${escapeHtml(u.uid)}', 50, 'Admin เพิ่ม +50 Token')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">+50</button>
               <button type="button" onclick="adminAdjustUserTokens('${escapeHtml(u.uid)}', -1, 'Admin ลด -1 Token')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">-1</button>
+              <button type="button" onclick="adminAdjustUserTokens('${escapeHtml(u.uid)}', -10, 'Admin ลด -10 Token')" class="px-2.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">-10</button>
 
-              <!-- Custom Manual Token Input -->
+              <!-- Custom Manual Token Input (Separate Add / Sub / Set buttons) -->
               <div class="flex items-center gap-1">
-                <input type="number" id="adminTokenInput_${escapeHtml(u.uid)}" placeholder="จำนวน" class="w-20 px-2 py-1.5 border border-slate-300 rounded-lg text-xs">
-                <button type="button" onclick="adminApplyCustomToken('${escapeHtml(u.uid)}', 'ADD')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer" title="เพิ่มตามจำนวนที่กรอก (ใส่ติดลบเพื่อลดได้)">เพิ่ม/ลด</button>
+                <input type="number" min="0" id="adminTokenInput_${escapeHtml(u.uid)}" placeholder="จำนวน" class="w-20 px-2 py-1.5 border border-slate-300 rounded-lg text-xs">
+                <button type="button" onclick="adminApplyCustomToken('${escapeHtml(u.uid)}', 'ADD')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer" title="เพิ่ม Token ตามจำนวนที่กรอก">+ เพิ่ม</button>
+                <button type="button" onclick="adminApplyCustomToken('${escapeHtml(u.uid)}', 'SUB')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer" title="ลด Token ตามจำนวนที่กรอก">- ลด</button>
                 <button type="button" onclick="adminApplyCustomToken('${escapeHtml(u.uid)}', 'SET')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer" title="ตั้งยอด Token คงเหลือใหม่">ตั้งยอด</button>
               </div>
 
@@ -1485,42 +1627,70 @@
     };
 
     window.adminAdjustUserTokens = async function(uid, delta, note = 'Admin ปรับยอด Token แบบ Manual') {
-      if (!db) return;
+      if (!db) {
+        showToast('ยังไม่ได้เชื่อมต่อฐานข้อมูล Firebase', 'error');
+        return;
+      }
       const target = allUsers.find(u => u.uid === uid);
-      if (!target) return;
+      if (!target) {
+        showToast('ไม่พบข้อมูลสมาชิกที่ต้องการปรับยอด', 'error');
+        return;
+      }
       const currentBal = getProviderTokenBalance(target);
       const nextBal = Math.max(0, currentBal + Number(delta));
       const actualDelta = nextBal - currentBal;
 
       try {
         await setDoc(doc(db, 'users', uid), { tokens: nextBal }, { merge: true });
-        await addDoc(collection(db, 'tokenTransactions'), {
-          uid,
-          userName: target.name || target.email || '-',
-          userEmail: target.email || '-',
-          type: 'ADMIN_MANUAL',
-          amount: actualDelta,
-          baht: 0,
-          balanceAfter: nextBal,
-          note: `${note} (โดย ${currentUser?.name || 'Admin'})`,
-          createdAt: new Date().toLocaleString('th-TH'),
-          timestamp: Date.now()
-        });
-        if (currentUser && currentUser.uid === uid) {
-          currentUser.tokens = nextBal;
-          renderNavbar();
-        }
-        showToast(`อัปเดต Token ของ ${target.name} เป็น ${nextBal} Token แล้ว`, 'success');
       } catch (err) {
+        if (err.code === 'permission-denied' || String(err.message).includes('permission')) {
+          showAdminPermissionWarning('ไม่สามารถเพิ่ม/ลด Token สมาชิกได้ เนื่องจาก Firestore Rules ใน Firebase Console ไม่อนุญาตให้แก้ไขคอลเลกชัน users ของผู้อื่น (กดปุ่ม "คัดลอก Firestore Rules" แล้วนำไปกด Publish)');
+        }
         showToast('ปรับยอด Token ไม่สำเร็จ: ' + err.message, 'error');
+        return;
       }
+
+      // อัปเดตสถานะบนหน้าจอทันที
+      target.tokens = nextBal;
+      if (currentUser && currentUser.uid === uid) {
+        currentUser.tokens = nextBal;
+        renderNavbar();
+      }
+      updateAdminStats();
+      renderAdminMembers();
+
+      // บันทึกประวัติธุรกรรมแยก try/catch เพื่อไม่ให้กระทบยอด Token ที่อัปเดตสำเร็จแล้ว
+      const txRecord = {
+        uid,
+        userName: target.name || target.email || '-',
+        userEmail: target.email || '-',
+        type: 'ADMIN_MANUAL',
+        amount: actualDelta,
+        baht: 0,
+        balanceAfter: nextBal,
+        note: `${note} (โดย ${paymentSettings.adminName || currentUser?.name || 'Admin'})`,
+        createdAt: new Date().toLocaleString('th-TH'),
+        timestamp: Date.now()
+      };
+      try {
+        await addDoc(collection(db, 'tokenTransactions'), txRecord);
+      } catch (txErr) {
+        tokenTransactions.unshift({ id: 'local_' + Date.now(), ...txRecord });
+        renderAdminTransactions();
+        if (txErr.code === 'permission-denied' || String(txErr.message).includes('permission')) {
+          showAdminPermissionWarning('อัปเดตยอด Token แล้ว แต่ไม่สามารถบันทึกประวัติลง tokenTransactions ได้ (กรุณาอัปเดต Firestore Rules)');
+        }
+      }
+
+      showToast(`อัปเดต Token ของ ${target.name} เป็น ${nextBal} Token เรียบร้อยแล้ว`, 'success');
     };
 
     window.adminApplyCustomToken = async function(uid, mode) {
       const input = document.getElementById(`adminTokenInput_${uid}`);
       const val = parseInt(input?.value || '', 10);
-      if (Number.isNaN(val)) {
-        showToast('กรุณากรอกจำนวน Token เป็นตัวเลข', 'error');
+      if (Number.isNaN(val) || (mode !== 'SET' && val <= 0) || (mode === 'SET' && val < 0)) {
+        showToast('กรุณากรอกจำนวน Token เป็นตัวเลขที่ถูกต้อง', 'error');
+        input?.focus();
         return;
       }
       const target = allUsers.find(u => u.uid === uid);
@@ -1531,8 +1701,10 @@
         const nextBal = Math.max(0, val);
         const delta = nextBal - currentBal;
         await window.adminAdjustUserTokens(uid, delta, `Admin ตั้งยอดคงเหลือเป็น ${nextBal} Token`);
+      } else if (mode === 'SUB') {
+        await window.adminAdjustUserTokens(uid, -Math.abs(val), `Admin ลดยอด Manual (-${Math.abs(val)} Token)`);
       } else {
-        await window.adminAdjustUserTokens(uid, val, `Admin ปรับยอด Manual (${val >= 0 ? '+' : ''}${val} Token)`);
+        await window.adminAdjustUserTokens(uid, Math.abs(val), `Admin เพิ่มยอด Manual (+${Math.abs(val)} Token)`);
       }
       if (input) input.value = '';
     };
@@ -1547,12 +1719,19 @@
       }
       try {
         await setDoc(doc(db, 'users', uid), payload, { merge: true });
+        target.role = newRole;
+        if (typeof payload.tokens === 'number') target.tokens = payload.tokens;
         if (currentUser && currentUser.uid === uid) {
           currentUser = { ...currentUser, ...payload };
           renderNavbar();
         }
+        updateAdminStats();
+        renderAdminMembers();
         showToast(`เปลี่ยนบทบาทของ ${target.name} เป็น ${newRole} แล้ว`, 'success');
       } catch (err) {
+        if (err.code === 'permission-denied' || String(err.message).includes('permission')) {
+          showAdminPermissionWarning('ไม่สามารถเปลี่ยนบทบาทสมาชิกได้ กรุณาอัปเดต Firestore Rules');
+        }
         showToast('เปลี่ยนบทบาทไม่สำเร็จ: ' + err.message, 'error');
       }
     };
@@ -1569,8 +1748,14 @@
       if (!ok) return;
       try {
         await deleteDoc(doc(db, 'users', uid));
+        allUsers = allUsers.filter(u => u.uid !== uid);
+        updateAdminStats();
+        renderAdminMembers();
         showToast('ลบข้อมูลสมาชิกเรียบร้อยแล้ว', 'success');
       } catch (err) {
+        if (err.code === 'permission-denied' || String(err.message).includes('permission')) {
+          showAdminPermissionWarning('ไม่สามารถลบสมาชิกได้ กรุณาอัปเดต Firestore Rules');
+        }
         showToast('ลบสมาชิกไม่สำเร็จ: ' + err.message, 'error');
       }
     };
@@ -1615,16 +1800,49 @@
 
     window.handleSaveAdminSettings = async function(e) {
       e.preventDefault();
-      if (!db) return;
-      const promptPayId = document.getElementById('adminPromptPayInput').value.trim();
-      const accountName = document.getElementById('adminAccountNameInput').value.trim();
-      const adminPin = document.getElementById('adminPinSettingInput').value.trim();
+      const adminName = document.getElementById('adminNameInput')?.value.trim() || 'ผู้ดูแลระบบ ThaiMove';
+      const adminContact = document.getElementById('adminContactInput')?.value.trim() || '';
+      const promptPayId = document.getElementById('adminPromptPayInput')?.value.trim() || '';
+      const accountName = document.getElementById('adminAccountNameInput')?.value.trim() || '';
+      const adminPin = document.getElementById('adminPinSettingInput')?.value.trim() || '';
+
+      if (!promptPayId || !accountName || adminPin.length < 4) {
+        showToast('กรุณากรอกข้อมูลให้ครบถ้วน (Admin PIN อย่างน้อย 4 ตัวอักษร)', 'error');
+        return;
+      }
+
+      const nextSettings = { adminName, adminContact, promptPayId, accountName, adminPin };
+      paymentSettings = { ...nextSettings };
+      syncAdminSettingsForm();
+
+      // บันทึกสำรองไว้ใน localStorage ทันทีเพื่อให้ใช้งานได้ต่อเนื่องบนเครื่องนี้
       try {
-        await setDoc(doc(db, 'settings', 'payment'), { promptPayId, accountName, adminPin }, { merge: true });
-        paymentSettings = { promptPayId, accountName, adminPin };
-        showToast('บันทึกการตั้งค่า QR รับเงินและรหัส Admin เรียบร้อยแล้ว', 'success');
+        localStorage.setItem('thaimove_payment_settings', JSON.stringify(nextSettings));
+      } catch {}
+
+      const btn = document.getElementById('saveAdminSettingsBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังบันทึก...';
+      }
+
+      try {
+        if (db) {
+          await setDoc(doc(db, 'settings', 'payment'), nextSettings, { merge: true });
+        }
+        showToast('บันทึกข้อมูล Admin และตั้งค่า QR รับเงินเรียบร้อยแล้ว', 'success');
       } catch (err) {
-        showToast('บันทึกการตั้งค่าไม่สำเร็จ: ' + err.message, 'error');
+        if (err.code === 'permission-denied' || String(err.message).includes('permission')) {
+          showAdminPermissionWarning('บันทึกข้อมูล Admin บนเครื่องนี้แล้ว แต่ Firebase ปฏิเสธการเขียนลง settings/payment (กด "คัดลอก Firestore Rules" เพื่อเปิดสิทธิ์ซิงค์ข้ามเครื่อง)');
+          showToast('บันทึกบนเครื่องนี้แล้ว (กรุณาอัปเดต Firestore Rules เพื่อซิงค์ออนไลน์)', 'info');
+        } else {
+          showToast('บันทึกข้อมูล Admin ไม่สำเร็จ: ' + err.message, 'error');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกข้อมูล Admin และตั้งค่าระบบ';
+        }
       }
     };
 
@@ -2866,14 +3084,28 @@
         if (!document.getElementById('topupTokenModal')?.classList.contains('hidden')) {
           renderMyTokenHistory();
         }
-      }, () => {});
+      }, (err) => {
+        if (err.code === 'permission-denied') {
+          showAdminPermissionWarning('ยังไม่ได้เปิดสิทธิ์อ่าน/เขียนคอลเลกชัน tokenTransactions ใน Firestore Rules');
+        }
+      });
 
-      // Listener สำหรับการตั้งค่า QR รับเงินและ Admin PIN
+      // Listener สำหรับการตั้งค่า QR รับเงินและข้อมูล Admin
       onSnapshot(doc(db, 'settings', 'payment'), (snap) => {
         if (snap.exists()) {
           paymentSettings = { ...paymentSettings, ...snap.data() };
+          try {
+            localStorage.setItem('thaimove_payment_settings', JSON.stringify(paymentSettings));
+          } catch {}
+          if (!document.getElementById('adminPanelModal')?.classList.contains('hidden')) {
+            syncAdminSettingsForm();
+          }
         }
-      }, () => {});
+      }, (err) => {
+        if (err.code === 'permission-denied') {
+          showAdminPermissionWarning('ยังไม่ได้เปิดสิทธิ์อ่าน/เขียนคอลเลกชัน settings ใน Firestore Rules');
+        }
+      });
     }
 
     function initApp() {
