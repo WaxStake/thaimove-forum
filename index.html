@@ -583,7 +583,7 @@
     </div>
   </div>
 
-  <!-- Modal 5: Firebase Config Modal -->
+  <!-- Modal 5: Firebase Config Modal (รับข้อมูลรูปแบบ JSON เท่านั้นเพื่อความปลอดภัย) -->
   <div id="firebaseConfigModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -597,17 +597,17 @@
       </div>
       <form onsubmit="saveFirebaseConfigFromUI(event)" class="p-6 space-y-4">
         <p class="text-xs text-slate-600 leading-relaxed">
-          วางโค้ด <strong>firebaseConfig</strong> (เฉพาะส่วนในวงเล็บปีกกา <code>{ ... }</code> หรือก๊อปปี้มาทั้งก้อนก็ได้) จากหน้า Project Settings ของ Firebase Console
+          กรอกค่า <strong>Firebase Config ในรูปแบบ JSON ที่ถูกต้อง</strong> (ชื่อคีย์และค่าต้องอยู่ในเครื่องหมายคำพูดคู่ <code>"..."</code>) จากหน้า Project Settings ของ Firebase Console ระบบจะบันทึกไว้ในเครื่องนี้ (<code>localStorage</code>) อย่างปลอดภัย
         </p>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Firebase Config (JSON / JS Object) *</label>
-          <textarea id="firebaseConfigInput" rows="7" required placeholder='{
-  apiKey: "AIzaSy...",
-  authDomain: "your-app.firebaseapp.com",
-  projectId: "your-app",
-  storageBucket: "your-app.firebasestorage.app",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef"
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Firebase Config (JSON เท่านั้น) *</label>
+          <textarea id="firebaseConfigInput" rows="8" required placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-app.firebaseapp.com",
+  "projectId": "your-app",
+  "storageBucket": "your-app.firebasestorage.app",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
 }' class="w-full p-3 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
         </div>
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
@@ -729,34 +729,44 @@
     </div>
   </div>
 
-  <!-- Modal 8: Admin PIN Verification Modal -->
+  <!-- Modal 8: Admin PIN Verification / First-time Setup Modal (ไม่ฝังรหัสเริ่มต้นในโค้ด) -->
   <div id="adminPinModal" onclick="if(event.target===this) closeModal('adminPinModal')" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden animate-fade-in">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-shield-halved text-amber-400"></i>
-          <h3 class="font-bold text-base">เข้าสู่ระบบผู้ดูแล (Admin)</h3>
+          <h3 id="adminPinModalTitle" class="font-bold text-base">เข้าสู่ระบบผู้ดูแล (Admin)</h3>
         </div>
         <button type="button" onclick="closeModal('adminPinModal')" class="text-slate-400 hover:text-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" title="ปิดหน้าต่าง">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <form onsubmit="handleVerifyAdminPin(event)" class="p-6 space-y-4">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          กรอกรหัสผ่าน <strong>Admin PIN</strong> เพื่อเข้าจัดการระบบสมาชิก Token และการเติมเงิน (ค่าเริ่มต้น: <code>123456</code> สามารถเปลี่ยนได้ในหน้าตั้งค่า Admin)
+        <p id="adminPinModalDesc" class="text-xs text-slate-600 leading-relaxed">
+          กรอกรหัสผ่าน <strong>Admin PIN</strong> เพื่อเข้าจัดการระบบสมาชิก Token และการเติมเงิน
         </p>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Admin PIN *</label>
           <div class="relative">
-            <input type="password" id="adminPinInput" required placeholder="กรอกรหัส Admin PIN" class="w-full pl-3.5 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <input type="password" id="adminPinInput" required minlength="6" placeholder="กรอกรหัส Admin PIN (อย่างน้อย 6 ตัวอักษร)" class="w-full pl-3.5 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
             <button type="button" onclick="togglePasswordVisibility('adminPinInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <!-- ช่องยืนยันรหัสผ่าน แสดงเฉพาะตอนตั้งค่า Admin PIN ครั้งแรก -->
+        <div id="adminPinConfirmWrapper" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ยืนยัน Admin PIN อีกครั้ง *</label>
+          <div class="relative">
+            <input type="password" id="adminPinConfirmInput" minlength="6" placeholder="กรอกรหัส Admin PIN ซ้ำอีกครั้ง" class="w-full pl-3.5 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <button type="button" onclick="togglePasswordVisibility('adminPinConfirmInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
               <i class="fa-solid fa-eye"></i>
             </button>
           </div>
         </div>
         <div class="flex items-center justify-end gap-2">
           <button type="button" onclick="closeModal('adminPinModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">ปิดหน้าต่าง</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm cursor-pointer">
+          <button type="submit" id="adminPinSubmitBtn" class="px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm cursor-pointer">
             <i class="fa-solid fa-unlock-keyhole mr-1"></i> ยืนยันเข้าสู่ Admin
           </button>
         </div>
@@ -893,9 +903,9 @@
               <input type="text" id="adminAccountNameInput" required placeholder="เช่น ThaiMove Forum / บจก. ไทยมูฟ" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเข้าหน้า Admin (Admin PIN) *</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเข้าหน้า Admin (Admin PIN อย่างน้อย 6 ตัวอักษร) *</label>
               <div class="relative">
-                <input type="password" id="adminPinSettingInput" required minlength="4" placeholder="เช่น 123456" class="w-full pl-3.5 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm font-mono">
+                <input type="password" id="adminPinSettingInput" required minlength="6" placeholder="ตั้งรหัสผ่าน Admin อย่างน้อย 6 ตัวอักษร" class="w-full pl-3.5 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm font-mono">
                 <button type="button" onclick="togglePasswordVisibility('adminPinSettingInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer" title="แสดง/ซ่อนรหัส PIN">
                   <i class="fa-solid fa-eye"></i>
                 </button>
@@ -959,17 +969,10 @@
     import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
     // =========================================================================
-    // [สำคัญ] ค่า Firebase Config ของโปรเจกต์ thaimove-forum (เชื่อมต่อ Real-time อัตโนมัติ)
+    // [ความปลอดภัย] ไม่ฝังค่า Firebase Config ลงในซอร์สโค้ดหน้าเว็บโดยตรง
+    // ผู้ดูแลระบบต้องกรอกค่า Config ผ่านหน้าต่าง "ตั้งค่า Firebase" เพื่อบันทึกลง localStorage
     // =========================================================================
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBDTU3hDb7OfKw8upnJ-TUWuQXsUYzhGpg",
-      authDomain: "thaimove-forum.firebaseapp.com",
-      projectId: "thaimove-forum",
-      storageBucket: "thaimove-forum.firebasestorage.app",
-      messagingSenderId: "815181452783",
-      appId: "1:815181452783:web:e05b13a4a75fbc0ccfd21a",
-      measurementId: "G-XS20246X05"
-    };
+    const DEFAULT_FIREBASE_CONFIG = null;
 
     const INITIAL_PROVIDER_TOKENS = 10;
     const TOKEN_COST_PER_ACTION = 1;
@@ -978,22 +981,36 @@
     const RECOMMENDED_FIRESTORE_RULES = `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN';
+    }
     match /users/{userId} {
       allow read: if true;
-      allow write: if true;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update, delete: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
     }
     match /threads/{threadId} {
       allow read: if true;
-      allow create, update, delete: if request.auth != null;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
     }
     match /presence/{sessionId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if isSignedIn();
     }
     match /tokenTransactions/{txId} {
-      allow read, write: if true;
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
     }
     match /settings/{docId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if isAdmin();
     }
   }
 }`;
@@ -1030,14 +1047,15 @@ service cloud.firestore {
       }
     ];
 
-    // โหลดค่าตั้งต้นของ Admin จาก localStorage (หากมี) เพื่อให้ใช้งานได้ทันทีก่อนซิงค์กับ Firestore
+    // [ความปลอดภัย] ไม่กำหนด Admin PIN เริ่มต้นแบบตายตัว (เช่น "123456") ในโค้ด
+    // หากยังไม่มี adminPin ระบบจะให้ผู้ดูแลตั้งรหัสผ่านใหม่ครั้งแรกที่เข้าใช้งาน
     function loadSavedPaymentSettings() {
       const defaults = {
         adminName: 'ผู้ดูแลระบบ ThaiMove',
         adminContact: '',
         promptPayId: '0812345678',
         accountName: 'ThaiMove Forum',
-        adminPin: '123456'
+        adminPin: ''
       };
       try {
         const raw = localStorage.getItem('thaimove_payment_settings');
@@ -1113,7 +1131,7 @@ service cloud.firestore {
       toastTimeout = setTimeout(() => {
         box.classList.add('hidden');
         box.classList.remove('flex');
-      }, 3800);
+      }, 4200);
     }
 
     function openModal(id) {
@@ -1204,18 +1222,24 @@ service cloud.firestore {
       return userObj.role === 'PROVIDER' ? INITIAL_PROVIDER_TOKENS : 0;
     }
 
-    // หัก 1 Token สำหรับผู้ให้บริการเมื่อโพสต์หรือแก้ไขโพสต์/ข้อเสนอราคา
-    async function consumeProviderToken(actionDescription) {
-      if (!currentUser || currentUser.role !== 'PROVIDER' || !db) return true;
-
+    // [แก้ไขลำดับ Token] ตรวจสอบยอด Token คงเหลือโดยยังไม่หัก เพื่อให้หักหลังบันทึกข้อมูลสำเร็จ
+    function hasEnoughProviderToken() {
+      if (!currentUser || currentUser.role !== 'PROVIDER') return true;
       const currentBalance = getProviderTokenBalance(currentUser);
       if (currentBalance < TOKEN_COST_PER_ACTION) {
         showToast(`Token ของคุณไม่เพียงพอ (คงเหลือ ${currentBalance} Token) กรุณาเติม Token ก่อนดำเนินการ`, 'error');
         window.openTopupTokenModal();
         return false;
       }
+      return true;
+    }
 
-      const nextBalance = currentBalance - TOKEN_COST_PER_ACTION;
+    // [แก้ไขลำดับ Token] หัก 1 Token หลังจากบันทึกข้อเสนอราคาลง Firestore สำเร็จแล้วเท่านั้น
+    async function deductProviderTokenAfterSave(actionDescription) {
+      if (!currentUser || currentUser.role !== 'PROVIDER' || !db) return true;
+      const currentBalance = getProviderTokenBalance(currentUser);
+      const nextBalance = Math.max(0, currentBalance - TOKEN_COST_PER_ACTION);
+
       try {
         await setDoc(doc(db, 'users', currentUser.uid), { tokens: nextBalance }, { merge: true });
         currentUser.tokens = nextBalance;
@@ -1236,9 +1260,20 @@ service cloud.firestore {
         renderNavbar();
         return true;
       } catch (err) {
-        showToast('ไม่สามารถหัก Token ได้: ' + err.message, 'error');
+        console.error('Token deduction failed after save:', err);
         return false;
       }
+    }
+
+    // หัก 1 Token สำหรับผู้ให้บริการเมื่อโพสต์หรือแก้ไขกระทู้
+    async function consumeProviderToken(actionDescription) {
+      if (!currentUser || currentUser.role !== 'PROVIDER' || !db) return true;
+      if (!hasEnoughProviderToken()) return false;
+      const ok = await deductProviderTokenAfterSave(actionDescription);
+      if (!ok) {
+        showToast('ไม่สามารถหัก Token ได้ กรุณาลองใหม่อีกครั้ง', 'error');
+      }
+      return ok;
     }
 
     // สร้าง EMVCo PromptPay Payload (มาตรฐาน Thai QR Payment)
@@ -1470,23 +1505,81 @@ service cloud.firestore {
       return isAdminSessionUnlocked || (currentUser && (currentUser.role === 'ADMIN' || currentUser.isAdmin === true));
     }
 
+    // [ความปลอดภัย] รองรับการตั้งรหัส Admin PIN ครั้งแรก หากยังไม่มีการกำหนดรหัสในระบบ
     window.openAdminAccess = function() {
       if (isCurrentUserAdmin()) {
         openAdminPanel();
         return;
       }
+      const isFirstTimeSetup = !String(paymentSettings.adminPin || '').trim();
+      const titleEl = document.getElementById('adminPinModalTitle');
+      const descEl = document.getElementById('adminPinModalDesc');
       const pinInput = document.getElementById('adminPinInput');
+      const confirmWrap = document.getElementById('adminPinConfirmWrapper');
+      const confirmInput = document.getElementById('adminPinConfirmInput');
+      const submitBtn = document.getElementById('adminPinSubmitBtn');
+
       if (pinInput) pinInput.value = '';
+      if (confirmInput) confirmInput.value = '';
+
+      if (isFirstTimeSetup) {
+        if (titleEl) titleEl.textContent = 'ตั้งค่ารหัส Admin PIN ครั้งแรก';
+        if (descEl) descEl.innerHTML = 'ยังไม่มีรหัสผ่านผู้ดูแลระบบ กรุณาตั้ง <strong>Admin PIN ใหม่ (อย่างน้อย 6 ตัวอักษร)</strong> เพื่อความปลอดภัยในการเข้าใช้งานครั้งถัดไป';
+        if (confirmWrap) confirmWrap.classList.remove('hidden');
+        if (confirmInput) confirmInput.required = true;
+        if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-key mr-1"></i> บันทึกรหัสและเข้าสู่ Admin';
+      } else {
+        if (titleEl) titleEl.textContent = 'เข้าสู่ระบบผู้ดูแล (Admin)';
+        if (descEl) descEl.innerHTML = 'กรอกรหัสผ่าน <strong>Admin PIN</strong> ที่ตั้งไว้เพื่อเข้าจัดการระบบสมาชิก Token และการเติมเงิน';
+        if (confirmWrap) confirmWrap.classList.add('hidden');
+        if (confirmInput) confirmInput.required = false;
+        if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-unlock-keyhole mr-1"></i> ยืนยันเข้าสู่ Admin';
+      }
+
       openModal('adminPinModal');
       setTimeout(() => pinInput?.focus(), 60);
     };
 
-    window.handleVerifyAdminPin = function(e) {
+    // [ความปลอดภัย] ตรวจสอบหรือบันทึกรหัส Admin PIN ครั้งแรกโดยไม่พึ่งรหัสเริ่มต้นแบบฝังโค้ด
+    window.handleVerifyAdminPin = async function(e) {
       e.preventDefault();
-      const inputPin = (document.getElementById('adminPinInput')?.value || '').trim();
-      const expectedPin = String(paymentSettings.adminPin || '123456');
+      const pinInput = document.getElementById('adminPinInput');
+      const confirmInput = document.getElementById('adminPinConfirmInput');
+      const inputPin = (pinInput?.value || '').trim();
+      const expectedPin = String(paymentSettings.adminPin || '').trim();
+
+      if (!expectedPin) {
+        // โหมดตั้งรหัส Admin PIN ครั้งแรก
+        if (inputPin.length < 6) {
+          showToast('กรุณาตั้งรหัส Admin PIN อย่างน้อย 6 ตัวอักษร', 'error');
+          pinInput?.focus();
+          return;
+        }
+        const confirmPin = (confirmInput?.value || '').trim();
+        if (inputPin !== confirmPin) {
+          showToast('รหัสยืนยัน Admin PIN ไม่ตรงกัน กรุณากรอกใหม่อีกครั้ง', 'error');
+          confirmInput?.focus();
+          return;
+        }
+        paymentSettings.adminPin = inputPin;
+        try {
+          localStorage.setItem('thaimove_payment_settings', JSON.stringify(paymentSettings));
+        } catch {}
+        if (db) {
+          try {
+            await setDoc(doc(db, 'settings', 'payment'), { adminPin: inputPin }, { merge: true });
+          } catch {}
+        }
+        isAdminSessionUnlocked = true;
+        window.closeModal('adminPinModal');
+        openAdminPanel();
+        showToast('ตั้งค่ารหัส Admin PIN และเข้าสู่ระบบผู้ดูแลเรียบร้อยแล้ว', 'success');
+        return;
+      }
+
       if (inputPin !== expectedPin) {
         showToast('รหัส Admin PIN ไม่ถูกต้อง', 'error');
+        pinInput?.focus();
         return;
       }
       isAdminSessionUnlocked = true;
@@ -1508,7 +1601,7 @@ service cloud.firestore {
       if (contactInput) contactInput.value = paymentSettings.adminContact || '';
       if (ppInput) ppInput.value = paymentSettings.promptPayId || '0812345678';
       if (accInput) accInput.value = paymentSettings.accountName || 'ThaiMove Forum';
-      if (pinInput) pinInput.value = paymentSettings.adminPin || '123456';
+      if (pinInput) pinInput.value = paymentSettings.adminPin || '';
     }
 
     function openAdminPanel() {
@@ -1617,7 +1710,7 @@ service cloud.firestore {
                 <option value="ADMIN" ${role === 'ADMIN' ? 'selected' : ''}>Admin</option>
               </select>
 
-              <button type="button" onclick="adminDeleteUser('${escapeHtml(u.uid)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer" title="ลบข้อมูลสมาชิก">
+              <button type="button" onclick="adminDeleteUser('${escapeHtml(u.uid)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer" title="ลบข้อมูลโปรไฟล์สมาชิกใน Firestore">
                 <i class="fa-solid fa-trash"></i>
               </button>
             </div>
@@ -1736,14 +1829,19 @@ service cloud.firestore {
       }
     };
 
+    // [หมายเหตุด้านความปลอดภัย - การลบสมาชิก]
+    // ฝั่ง Client (Firebase Web SDK) ไม่สามารถลบบัญชี Firebase Authentication ของผู้ใช้อื่นได้โดยตรง
+    // ฟังก์ชันนี้จึงลบได้เฉพาะเอกสารโปรไฟล์ใน Firestore (คอลเลกชัน users)
+    // แนวทางลบถาวร: ให้แอดมินไปลบอีเมล/UID ใน Firebase Console > Authentication > Users
+    // หรือสร้าง Cloud Function / Backend ที่ใช้ Firebase Admin SDK (admin.auth().deleteUser(uid))
     window.adminDeleteUser = async function(uid) {
       if (!db) return;
       const target = allUsers.find(u => u.uid === uid);
       if (!target) return;
       const ok = await showAppConfirm(
-        'ลบข้อมูลสมาชิก?',
-        `ต้องการลบข้อมูลโปรไฟล์ของ "${target.name || target.email}" ออกจากฐานข้อมูลใช่หรือไม่`,
-        'ลบสมาชิก'
+        'ลบข้อมูลโปรไฟล์สมาชิก (Firestore)?',
+        `ต้องการลบข้อมูลโปรไฟล์ของ "${target.name || target.email}" (UID: ${uid}) ออกจาก Firestore ใช่หรือไม่?\n\nหมายเหตุสำคัญ: การลบจากหน้าเว็บจะลบเฉพาะข้อมูลในคอลเลกชัน users เท่านั้น ไม่ได้ลบบัญชีล็อกอินใน Firebase Authentication (ผู้ใช้เก่ายังสามารถล็อกอินกลับมาได้)\n\nหากต้องการลบถาวร กรุณาไปลบบัญชีนี้เพิ่มเติมที่ Firebase Console > Authentication > Users หรือใช้ Firebase Admin SDK ฝั่งเซิร์ฟเวอร์`,
+        'ลบข้อมูลใน Firestore'
       );
       if (!ok) return;
       try {
@@ -1751,7 +1849,7 @@ service cloud.firestore {
         allUsers = allUsers.filter(u => u.uid !== uid);
         updateAdminStats();
         renderAdminMembers();
-        showToast('ลบข้อมูลสมาชิกเรียบร้อยแล้ว', 'success');
+        showToast(`ลบข้อมูลโปรไฟล์ใน Firestore แล้ว — กรุณาลบบัญชี "${target.email || uid}" ใน Firebase Console > Authentication เพิ่มเติมเพื่อป้องกันการล็อกอินซ้ำ`, 'info');
       } catch (err) {
         if (err.code === 'permission-denied' || String(err.message).includes('permission')) {
           showAdminPermissionWarning('ไม่สามารถลบสมาชิกได้ กรุณาอัปเดต Firestore Rules');
@@ -1806,8 +1904,8 @@ service cloud.firestore {
       const accountName = document.getElementById('adminAccountNameInput')?.value.trim() || '';
       const adminPin = document.getElementById('adminPinSettingInput')?.value.trim() || '';
 
-      if (!promptPayId || !accountName || adminPin.length < 4) {
-        showToast('กรุณากรอกข้อมูลให้ครบถ้วน (Admin PIN อย่างน้อย 4 ตัวอักษร)', 'error');
+      if (!promptPayId || !accountName || adminPin.length < 6) {
+        showToast('กรุณากรอกข้อมูลให้ครบถ้วน (Admin PIN ต้องมีอย่างน้อย 6 ตัวอักษร)', 'error');
         return;
       }
 
@@ -2007,6 +2105,9 @@ service cloud.firestore {
         statusArea.innerHTML = `
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span class="font-semibold text-emerald-300">Firebase Real-time</span>
+          <button type="button" onclick="openFirebaseConfigModal()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[11px] font-medium cursor-pointer" title="แก้ไขค่าเชื่อมต่อ Firebase">
+            <i class="fa-solid fa-gear mr-1"></i>Firebase Config
+          </button>
           ${adminBtn}
         `;
       } else {
@@ -2138,6 +2239,27 @@ service cloud.firestore {
     function renderThreads() {
       const container = document.getElementById('threadListContainer');
       if (!container) return;
+
+      // แสดงสถานะแจ้งเตือนชัดเจนเมื่อยังไม่ได้ตั้งค่าเชื่อมต่อ Firebase
+      if (!db) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3 shadow-xs">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-plug-circle-xmark"></i>
+            </div>
+            <div class="text-slate-800 font-bold text-base">ยังไม่ได้เชื่อมต่อ Firebase</div>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+              เพื่อความปลอดภัย ระบบไม่ได้ฝังค่า Firebase Config ไว้ในโค้ด กรุณากดปุ่มด้านล่างเพื่อกรอกค่า Config ในรูปแบบ JSON จาก Firebase Console
+            </p>
+            <div>
+              <button type="button" onclick="openFirebaseConfigModal()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm cursor-pointer">
+                <i class="fa-solid fa-fire mr-1.5"></i>ตั้งค่าเชื่อมต่อ Firebase
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
       const isProvider = currentUser && currentUser.role === 'PROVIDER';
       let list = [...threads];
@@ -2289,7 +2411,7 @@ service cloud.firestore {
         </div>
 
         ${!isConfirmed && isProvider ? `
-          <form onsubmit="handleSubmitBid(event, '${escapeHtml(t.id)}')" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+          <form novalidate onsubmit="handleSubmitBid(event, '${escapeHtml(t.id)}')" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-sm font-bold text-emerald-800">${editingBid ? 'แก้ไขข้อเสนอราคาของคุณ' : 'เสนอราคารับงานนี้'}</div>
               <div class="flex items-center gap-2 text-xs">
@@ -2316,10 +2438,10 @@ service cloud.firestore {
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="number" id="bidPriceInput" min="1" required value="${editingBid ? escapeHtml(editingBid.price) : ''}" placeholder="ราคา (บาท)" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
-              <input type="text" id="bidVehicleInput" required value="${escapeHtml(editingBid ? (editingBid.vehicleDetail || '') : (currentUser.vehicleType || ''))}" placeholder="ประเภทรถที่ใช้" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
+              <input type="number" id="bidPriceInput" min="1" step="any" required value="${editingBid ? escapeHtml(editingBid.price) : ''}" placeholder="ราคา (บาท) *" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
+              <input type="text" id="bidVehicleInput" required value="${escapeHtml(editingBid ? (editingBid.vehicleDetail || '') : (currentUser.vehicleType || ''))}" placeholder="ประเภทรถที่ใช้ *" class="px-3 py-2 border border-slate-300 rounded-xl text-sm">
             </div>
-            <textarea id="bidNoteInput" rows="2" required placeholder="รายละเอียดเพิ่มเติม..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">${editingBid ? escapeHtml(editingBid.note || '') : ''}</textarea>
+            <textarea id="bidNoteInput" rows="2" required placeholder="รายละเอียดเพิ่มเติม... *" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">${editingBid ? escapeHtml(editingBid.note || '') : ''}</textarea>
             <div class="flex justify-end gap-2">
               ${editingBid ? `<button type="button" onclick="cancelEditBid('${escapeHtml(t.id)}')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold cursor-pointer">ยกเลิก</button>` : ''}
               <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">${editingBid ? 'บันทึกการแก้ไข (-1 Token)' : 'ส่งข้อเสนอราคา (-1 Token)'}</button>
@@ -2413,19 +2535,43 @@ service cloud.firestore {
       }
     };
 
+    // [แก้ไขข้อ 1 และ 2] ตรวจสอบความถูกต้องของข้อมูลก่อนส่ง และบันทึกข้อเสนอราคาลง Firestore สำเร็จก่อนค่อยหัก Token
     window.handleSubmitBid = async function(e, threadId) {
       e.preventDefault();
       if (!currentUser || currentUser.role !== 'PROVIDER' || !db) return;
       const t = threads.find(item => item.id === threadId);
       if (!t || t.status === 'CONFIRMED') return;
 
-      const isEditing = Boolean(editingBidId);
-      const tokenOk = await consumeProviderToken(isEditing ? `แก้ไขข้อเสนอราคาในกระทู้: ${t.title}` : `เสนอราคาในกระทู้: ${t.title}`);
-      if (!tokenOk) return;
+      const priceInput = document.getElementById('bidPriceInput');
+      const vehicleInput = document.getElementById('bidVehicleInput');
+      const noteInput = document.getElementById('bidNoteInput');
 
-      const vehicleDetail = document.getElementById('bidVehicleInput').value.trim();
-      const price = Number(document.getElementById('bidPriceInput').value);
-      const note = document.getElementById('bidNoteInput').value.trim();
+      const rawPrice = (priceInput?.value || '').trim();
+      const price = Number(rawPrice);
+      const vehicleDetail = (vehicleInput?.value || '').trim();
+      const note = (noteInput?.value || '').trim();
+
+      // 1) ตรวจสอบข้อมูลทุกช่องก่อนส่ง เพื่อป้องกันราคา 0 หรือ ฿NaN
+      if (!rawPrice || !Number.isFinite(price) || price <= 0) {
+        showToast('กรุณากรอกราคาเป็นตัวเลขที่มากกว่า 0 บาท', 'error');
+        priceInput?.focus();
+        return;
+      }
+      if (!vehicleDetail) {
+        showToast('กรุณากรอกประเภทรถที่ใช้ให้บริการ', 'error');
+        vehicleInput?.focus();
+        return;
+      }
+      if (!note) {
+        showToast('กรุณากรอกรายละเอียดเพิ่มเติมของข้อเสนอราคา', 'error');
+        noteInput?.focus();
+        return;
+      }
+
+      // 2) ตรวจสอบว่ามี Token คงเหลือเพียงพอ (ยังไม่หักจนกว่าจะบันทึก Firestore สำเร็จ)
+      if (!hasEnoughProviderToken()) return;
+
+      const isEditing = Boolean(editingBidId);
       const providerSnapshot = {
         providerName: currentUser.name,
         providerPhone: currentUser.phone || '-',
@@ -2462,12 +2608,31 @@ service cloud.firestore {
         nextBids = [...(t.bids || []), newBid];
       }
 
+      // 3) บันทึกข้อเสนอราคาลง Firestore ก่อน หากล้มเหลวจะไม่เสีย Token
       try {
         await updateDoc(doc(db, 'threads', threadId), { bids: nextBids });
         editingBidId = null;
-        showToast((isEditing ? 'แก้ไขข้อเสนอราคาเรียบร้อยแล้ว' : 'ส่งข้อเสนอราคาเรียบร้อยแล้ว') + ` (-1 Token, คงเหลือ ${currentUser.tokens})`, 'success');
       } catch (err) {
         showToast((isEditing ? 'แก้ไขข้อเสนอราคาไม่สำเร็จ: ' : 'ส่งข้อเสนอราคาไม่สำเร็จ: ') + err.message, 'error');
+        return;
+      }
+
+      // 4) บันทึกสำเร็จแล้วจึงหัก 1 Token (หากหักไม่สำเร็จให้แจ้งเตือนแอดมินปรับยอด โดยข้อเสนอราคายังคงอยู่)
+      const deducted = await deductProviderTokenAfterSave(
+        isEditing ? `แก้ไขข้อเสนอราคาในกระทู้: ${t.title}` : `เสนอราคาในกระทู้: ${t.title}`
+      );
+      if (deducted) {
+        showToast(
+          (isEditing ? 'แก้ไขข้อเสนอราคาเรียบร้อยแล้ว' : 'ส่งข้อเสนอราคาเรียบร้อยแล้ว') +
+          ` (-1 Token, คงเหลือ ${currentUser.tokens})`,
+          'success'
+        );
+      } else {
+        showToast(
+          (isEditing ? 'บันทึกการแก้ไขข้อเสนอราคาแล้ว' : 'บันทึกข้อเสนอราคาแล้ว') +
+          ' แต่ระบบไม่สามารถหัก Token ได้ กรุณาแจ้งแอดมินเพื่อตรวจสอบและปรับยอด Token',
+          'info'
+        );
       }
     };
 
@@ -2893,33 +3058,67 @@ service cloud.firestore {
     window.pauseProviderCarousel = stopProviderCarousel;
     window.resumeProviderCarousel = startProviderCarousel;
 
+    // [ความปลอดภัย] อ่าน Firebase Config จาก localStorage เท่านั้น (ไม่ใช้ค่าที่ฝังในโค้ด)
     function getActiveFirebaseConfig() {
       if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
         return DEFAULT_FIREBASE_CONFIG;
       }
       try {
         const saved = JSON.parse(localStorage.getItem('thaimove_firebase_config'));
-        return saved && saved.apiKey ? saved : null;
+        if (saved && typeof saved === 'object' && !Array.isArray(saved) && saved.apiKey && saved.projectId) {
+          return saved;
+        }
+        return null;
       } catch {
         return null;
       }
     }
 
+    // [ความปลอดภัย] เปลี่ยนจาก Function() มาใช้ JSON.parse() และตรวจสอบฟิลด์ที่จำเป็นก่อนบันทึก
     window.saveFirebaseConfigFromUI = function(e) {
       e.preventDefault();
-      let raw = document.getElementById('firebaseConfigInput').value.trim();
+      const inputEl = document.getElementById('firebaseConfigInput');
+      let raw = (inputEl?.value || '').trim();
       try {
         const firstBrace = raw.indexOf('{');
         const lastBrace = raw.lastIndexOf('}');
-        if (firstBrace !== -1 && lastBrace !== -1) {
-          raw = raw.substring(firstBrace, lastBrace + 1);
+        if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+          throw new Error('กรุณากรอกข้อมูลในรูปแบบ JSON Object { ... }');
         }
-        const parsed = Function('"use strict";return (' + raw + ')')();
-        if (!parsed || !parsed.apiKey) throw new Error('ไม่พบ apiKey ใน Config');
-        localStorage.setItem('thaimove_firebase_config', JSON.stringify(parsed));
+        raw = raw.substring(firstBrace, lastBrace + 1);
+
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('ข้อมูลต้องเป็น JSON Object เท่านั้น');
+        }
+
+        const requiredKeys = ['apiKey', 'authDomain', 'projectId', 'appId'];
+        const missing = requiredKeys.filter(k => typeof parsed[k] !== 'string' || !parsed[k].trim());
+        if (missing.length > 0) {
+          throw new Error(`ขาดข้อมูลที่จำเป็น: ${missing.join(', ')}`);
+        }
+
+        const sanitizedConfig = {
+          apiKey: parsed.apiKey.trim(),
+          authDomain: parsed.authDomain.trim(),
+          projectId: parsed.projectId.trim(),
+          appId: parsed.appId.trim()
+        };
+        if (typeof parsed.storageBucket === 'string' && parsed.storageBucket.trim()) {
+          sanitizedConfig.storageBucket = parsed.storageBucket.trim();
+        }
+        if (typeof parsed.messagingSenderId === 'string' && parsed.messagingSenderId.trim()) {
+          sanitizedConfig.messagingSenderId = parsed.messagingSenderId.trim();
+        }
+        if (typeof parsed.measurementId === 'string' && parsed.measurementId.trim()) {
+          sanitizedConfig.measurementId = parsed.measurementId.trim();
+        }
+
+        localStorage.setItem('thaimove_firebase_config', JSON.stringify(sanitizedConfig));
         window.location.reload();
       } catch (err) {
-        showToast('รูปแบบ Firebase Config ไม่ถูกต้อง: ' + err.message, 'error');
+        showToast('รูปแบบ JSON ของ Firebase Config ไม่ถูกต้อง (ชื่อคีย์และค่าต้องใส่เครื่องหมาย " "): ' + err.message, 'error');
+        inputEl?.focus();
       }
     };
 
