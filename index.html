@@ -623,7 +623,7 @@
         </div>
       </form>
     </div>
-  </div>
+  <!-- Modal 5: Firebase Config Modal (นำออกแล้ว เนื่องจากฝังค่าไว้ในโค้ดโดยตรง) -->
 
   <!-- Modal 6: Custom Confirmation Modal (Confirm Bid) -->
   <div id="confirmBidModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
@@ -789,10 +789,6 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="openFirebaseConfigModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-amber-300 hover:text-white text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5 cursor-pointer" title="ตั้งค่าเชื่อมต่อ Firebase Config">
-            <i class="fa-solid fa-fire"></i>
-            <span>Firebase Config</span>
-          </button>
           <button type="button" onclick="closeModal('adminPanelModal')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
             <i class="fa-solid fa-xmark"></i>
             <span>ปิดหน้าต่าง</span>
@@ -919,9 +915,6 @@
               <button type="submit" id="saveAdminSettingsBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm cursor-pointer">
                 <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกข้อมูล Admin และตั้งค่าระบบ
               </button>
-              <button type="button" onclick="openFirebaseConfigModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-amber-300 hover:text-white text-sm font-bold shadow-sm transition cursor-pointer">
-                <i class="fa-solid fa-fire mr-1"></i> ตั้งค่า Firebase Config
-              </button>
             </div>
           </form>
         </div>
@@ -976,10 +969,17 @@
     import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
     // =========================================================================
-    // [ความปลอดภัย] ไม่ฝังค่า Firebase Config ลงในซอร์สโค้ดหน้าเว็บโดยตรง
-    // ผู้ดูแลระบบต้องกรอกค่า Config ผ่านหน้าต่าง "ตั้งค่า Firebase" เพื่อบันทึกลง localStorage
+    // ฝังค่า Firebase Config ของโปรเจกต์ thaimove-forum ลงในโค้ดโดยตรง
     // =========================================================================
-    const DEFAULT_FIREBASE_CONFIG = null;
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBDTU3hDb7OfKw8upnJ-TUWuQXsUYzhGpg",
+      authDomain: "thaimove-forum.firebaseapp.com",
+      projectId: "thaimove-forum",
+      storageBucket: "thaimove-forum.firebasestorage.app",
+      messagingSenderId: "815181452783",
+      appId: "1:815181452783:web:e05b13a4a75fbc0ccfd21a",
+      measurementId: "G-XS20246X05"
+    };
 
     const INITIAL_PROVIDER_TOKENS = 10;
     const TOKEN_COST_PER_ACTION = 1;
@@ -2111,26 +2111,17 @@ service cloud.firestore {
       if (connected) {
         statusArea.innerHTML = `
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="font-semibold text-emerald-300">Firebase Real-time</span>
+          <span class="font-semibold text-emerald-300">Firebase Real-time (thaimove-forum)</span>
           ${adminBtn}
         `;
       } else {
         statusArea.innerHTML = `
           <span class="w-2 h-2 rounded-full bg-rose-400"></span>
-          <span class="font-semibold text-rose-300">ยังไม่ได้เชื่อมต่อ Firebase</span>
+          <span class="font-semibold text-rose-300">เชื่อมต่อ Firebase ไม่สำเร็จ</span>
           ${adminBtn}
         `;
       }
     }
-
-    window.openFirebaseConfigModal = function() {
-      const cfg = getActiveFirebaseConfig();
-      const input = document.getElementById('firebaseConfigInput');
-      if (cfg && input) {
-        input.value = JSON.stringify(cfg, null, 2);
-      }
-      openModal('firebaseConfigModal');
-    };
 
     function renderNavbar() {
       const nav = document.getElementById('navbarUserArea');
@@ -3125,10 +3116,10 @@ service cloud.firestore {
       }
     };
 
-    window.clearSavedFirebaseConfig = function() {
-      localStorage.removeItem('thaimove_firebase_config');
-      window.location.reload();
-    };
+    // ใช้ค่า Firebase Config ที่ฝังไว้ในโค้ดโดยตรง
+    function getActiveFirebaseConfig() {
+      return DEFAULT_FIREBASE_CONFIG;
+    }
 
     function updateMemberStatsUI(customers, providers) {
       const custEl = document.getElementById('statCustomers');
