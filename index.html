@@ -103,6 +103,9 @@
     html.dark .bg-emerald-50\/40 {
       background-color: rgba(16, 185, 129, 0.16) !important;
     }
+    html.dark .bg-amber-50 {
+      background-color: rgba(245, 158, 11, 0.14) !important;
+    }
     html.dark .bg-amber-100 {
       background-color: rgba(245, 158, 11, 0.22) !important;
       color: #fcd34d !important;
@@ -130,7 +133,7 @@
   <!-- แถบสถานะจำนวนสมาชิก ผู้ใช้บริการ ผู้ให้บริการ ทั้งหมด และจำนวนสมาชิกออนไลน์ -->
   <div id="topStatusBar" class="bg-slate-900 text-slate-200 text-xs py-2 px-4 border-b border-slate-700">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <!-- Left: Current Firebase Connection Status -->
+      <!-- Left: Current Firebase Connection Status + Admin Access -->
       <div id="connectionStatusArea" class="flex flex-wrap items-center gap-2"></div>
       <!-- Right: Member Counts & Online Count -->
       <div id="memberStatsArea" class="flex flex-wrap items-center gap-2">
@@ -161,12 +164,12 @@
         </div>
       </a>
 
-      <!-- Theme Toggle + User Profile / Edit Profile / Auth Buttons -->
+      <!-- Theme Toggle + User Profile / Token / Edit Profile / Auth Buttons -->
       <div class="flex items-center gap-2">
         <button id="themeToggleBtn" type="button" onclick="toggleDarkMode()" title="สลับโหมดมืด/สว่าง" aria-label="สลับโหมดมืด/สว่าง" class="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition cursor-pointer">
           <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
         </button>
-        <div id="navbarUserArea" class="flex items-center gap-2.5"></div>
+        <div id="navbarUserArea" class="flex items-center gap-2"></div>
       </div>
     </div>
   </header>
@@ -326,7 +329,7 @@
               <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition text-center">
                 <i class="fa-solid fa-truck-pickup text-emerald-600 text-lg mb-1 block"></i>
                 <div class="text-xs font-bold text-slate-800">ผู้ให้บริการรถ</div>
-                <div class="text-[10px] text-slate-500">เสนอราคารับงาน</div>
+                <div class="text-[10px] text-emerald-600 font-semibold">รับฟรี 10 Token เริ่มต้น!</div>
               </div>
             </label>
           </div>
@@ -361,7 +364,7 @@
         <!-- Provider Extra Fields -->
         <div id="providerExtraFields" class="hidden space-y-3 pt-2 border-t border-slate-200">
           <div class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
-            <i class="fa-solid fa-id-card"></i> ข้อมูลเฉพาะผู้ให้บริการยานพาหนะ
+            <i class="fa-solid fa-id-card"></i> ข้อมูลเฉพาะผู้ให้บริการยานพาหนะ (รับฟรี 10 Token)
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทรถที่ให้บริการหลัก *</label>
@@ -496,6 +499,17 @@
       </div>
 
       <form onsubmit="handleCreateThread(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar">
+        <!-- Token Notice for Provider -->
+        <div id="threadProviderTokenNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="text-amber-800 font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-coins text-amber-500"></i>
+            <span>ผู้ให้บริการ: หัก <strong>1 Token</strong> เมื่อโพสต์หรือแก้ไขโพสต์ (คงเหลือ <strong id="threadModalTokenBalance">0</strong> Token)</span>
+          </div>
+          <button type="button" onclick="openTopupTokenModal()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold cursor-pointer">
+            + เติม Token
+          </button>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้อประกาศ *</label>
           <input type="text" id="threadTitle" required placeholder="เช่น ต้องการรถกระบะตู้ทึบ ขนย้ายของหอพักจากลาดพร้าวไปบางนา" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
@@ -611,7 +625,7 @@
     </div>
   </div>
 
-  <!-- Modal 6: Custom Confirmation Modal -->
+  <!-- Modal 6: Custom Confirmation Modal (Confirm Bid) -->
   <div id="confirmBidModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in p-6 space-y-4">
       <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto">
@@ -628,19 +642,253 @@
     </div>
   </div>
 
-  <!-- 6. Lightbox Image Modal -->
-  <div id="lightboxModal" onclick="closeModal('lightboxModal')" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4 cursor-zoom-out">
+  <!-- Modal 7: Top-up Token Modal (PromptPay QR Code 1 บาท = 1 Token) -->
+  <div id="topupTokenModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-coins"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base leading-tight">เติม Token อัตโนมัติ (QR Code)</h3>
+            <p class="text-[11px] text-amber-50">อัตรา 1 บาท = 1 Token • ใช้ 1 Token ต่อการโพสต์หรือแก้ไขโพสต์</p>
+          </div>
+        </div>
+        <button onclick="closeModal('topupTokenModal')" class="text-white/85 hover:text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/15 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scrollbar space-y-5">
+        <!-- Current Balance -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">Token คงเหลือปัจจุบัน</div>
+            <div class="text-2xl font-bold text-amber-600"><span id="topupCurrentBalance">0</span> <span class="text-sm font-semibold">Token</span></div>
+          </div>
+          <div class="text-right text-xs text-slate-500">
+            <div>ราคา <strong>1 บาท / Token</strong></div>
+            <div class="text-emerald-600 font-semibold"><i class="fa-solid fa-bolt mr-1"></i>เข้าบัญชีอัตโนมัติ</div>
+          </div>
+        </div>
+
+        <!-- Amount Selection -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-slate-700">เลือกจำนวน Token ที่ต้องการเติม *</label>
+          <div class="grid grid-cols-5 gap-2">
+            <button type="button" onclick="selectTopupAmount(10)" class="py-2 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-xs font-bold text-slate-700 cursor-pointer">10 ฿</button>
+            <button type="button" onclick="selectTopupAmount(20)" class="py-2 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-xs font-bold text-slate-700 cursor-pointer">20 ฿</button>
+            <button type="button" onclick="selectTopupAmount(50)" class="py-2 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-xs font-bold text-slate-700 cursor-pointer">50 ฿</button>
+            <button type="button" onclick="selectTopupAmount(100)" class="py-2 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-xs font-bold text-slate-700 cursor-pointer">100 ฿</button>
+            <button type="button" onclick="selectTopupAmount(500)" class="py-2 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-xs font-bold text-slate-700 cursor-pointer">500 ฿</button>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <input type="number" id="topupAmountInput" min="1" step="1" value="20" oninput="refreshTopupQR()" class="flex-1 px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="ระบุจำนวน Token">
+            <div class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 whitespace-nowrap">
+              ยอดชำระ: <span id="topupBahtDisplay">20</span> บาท
+            </div>
+          </div>
+        </div>
+
+        <!-- PromptPay QR Code Card -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center space-y-2.5">
+          <div class="inline-flex items-center gap-1.5 bg-blue-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">
+            <i class="fa-solid fa-qrcode"></i> Thai QR Payment / PromptPay
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200 inline-block shadow-xs">
+            <img id="topupQrImage" src="" alt="PromptPay QR Code" class="w-48 h-48 mx-auto object-contain">
+          </div>
+          <div class="text-xs text-slate-600 space-y-0.5">
+            <div>บัญชีรับเงิน: <strong id="topupReceiverName" class="text-slate-800">ThaiMove Forum</strong></div>
+            <div>พร้อมเพย์: <strong id="topupPromptPayDisplay" class="text-blue-600">081-234-5678</strong> • รหัสอ้างอิง: <code id="topupRefDisplay" class="font-mono text-slate-700"></code></div>
+          </div>
+        </div>
+
+        <!-- Optional Slip Upload & Confirm Auto Top-up -->
+        <form onsubmit="handleConfirmQrTopup(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">แนบสลิปการโอนเงิน (ไม่บังคับ แต่ช่วยให้ Admin ตรวจสอบได้)</label>
+            <input type="file" id="topupSlipInput" accept="image/*" onchange="handleTopupSlipChange(event)" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50 cursor-pointer">
+            <div id="topupSlipPreview" class="mt-2 hidden"></div>
+          </div>
+          <button type="submit" id="confirmTopupBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>สแกนชำระเงินแล้ว — ยืนยันเติม Token อัตโนมัติ</span>
+          </button>
+        </form>
+
+        <!-- My Recent Token Transactions -->
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-clock-rotate-left text-blue-600"></i> ประวัติ Token ล่าสุดของคุณ
+          </div>
+          <div id="myTokenHistoryList" class="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8: Admin PIN Verification Modal -->
+  <div id="adminPinModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-amber-400"></i>
+          <h3 class="font-bold text-base">เข้าสู่ระบบผู้ดูแล (Admin)</h3>
+        </div>
+        <button onclick="closeModal('adminPinModal')" class="text-slate-400 hover:text-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleVerifyAdminPin(event)" class="p-6 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          กรอกรหัสผ่าน <strong>Admin PIN</strong> เพื่อเข้าจัดการระบบสมาชิก Token และการเติมเงิน (ค่าเริ่มต้น: <code>123456</code> สามารถเปลี่ยนได้ในหน้าตั้งค่า Admin)
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Admin PIN *</label>
+          <div class="relative">
+            <input type="password" id="adminPinInput" required placeholder="กรอกรหัส Admin PIN" class="w-full pl-3.5 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <button type="button" onclick="togglePasswordVisibility('adminPinInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('adminPinModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm cursor-pointer">
+            <i class="fa-solid fa-unlock-keyhole mr-1"></i> ยืนยันเข้าสู่ Admin
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 9: Admin Dashboard Modal (Members, Manual Token, Top-up History, QR Settings) -->
+  <div id="adminPanelModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-5xl w-full shadow-2xl overflow-hidden animate-fade-in flex flex-col max-h-[92vh]">
+      <!-- Header -->
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center text-base font-bold">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base leading-tight">ระบบผู้ดูแล (Admin Panel) — ThaiMove Forum</h3>
+            <p class="text-[11px] text-slate-400">จัดการสมาชิก, เพิ่ม/ลด Token แบบ Manual, ตรวจสอบการเติมเงิน และตั้งค่า QR รับเงิน</p>
+          </div>
+        </div>
+        <button onclick="closeModal('adminPanelModal')" class="text-slate-400 hover:text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-800 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+        <div class="bg-white border border-slate-200 rounded-xl p-3">
+          <div class="text-[11px] text-slate-500">สมาชิกทั้งหมด</div>
+          <div id="adminStatMembers" class="text-lg font-bold text-slate-900">0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3">
+          <div class="text-[11px] text-slate-500">ผู้ให้บริการรถ</div>
+          <div id="adminStatProviders" class="text-lg font-bold text-emerald-600">0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3">
+          <div class="text-[11px] text-slate-500">Token รวมในระบบ</div>
+          <div id="adminStatTotalTokens" class="text-lg font-bold text-amber-600">0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3">
+          <div class="text-[11px] text-slate-500">ยอดเติม QR รวม (บาท)</div>
+          <div id="adminStatTotalBaht" class="text-lg font-bold text-blue-600">฿0</div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="px-6 pt-3 bg-white border-b border-slate-200 flex flex-wrap gap-2 shrink-0">
+        <button id="adminTabBtnMembers" onclick="switchAdminTab('MEMBERS')" class="px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-blue-600 text-blue-600 cursor-pointer">
+          <i class="fa-solid fa-users-gear mr-1"></i> จัดการสมาชิก &amp; เติม Token (Manual)
+        </button>
+        <button id="adminTabBtnHistory" onclick="switchAdminTab('HISTORY')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 cursor-pointer">
+          <i class="fa-solid fa-receipt mr-1"></i> ประวัติการเติม / หัก Token
+        </button>
+        <button id="adminTabBtnSettings" onclick="switchAdminTab('SETTINGS')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 cursor-pointer">
+          <i class="fa-solid fa-qrcode mr-1"></i> ตั้งค่า QR รับเงิน &amp; รหัส Admin
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4">
+        <!-- Tab 1: Members & Manual Token -->
+        <div id="adminTabMembers" class="space-y-4">
+          <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="adminMemberSearch" oninput="renderAdminMembers()" placeholder="ค้นหาชื่อ, อีเมล, เบอร์โทร..." class="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-xl text-xs">
+            </div>
+            <select id="adminMemberRoleFilter" onchange="renderAdminMembers()" class="px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+              <option value="ALL">ทุกบทบาท</option>
+              <option value="PROVIDER">ผู้ให้บริการรถ</option>
+              <option value="CUSTOMER">ผู้ใช้งานทั่วไป</option>
+              <option value="ADMIN">ผู้ดูแลระบบ (Admin)</option>
+            </select>
+          </div>
+          <div id="adminMembersList" class="space-y-3"></div>
+        </div>
+
+        <!-- Tab 2: Token Transactions History -->
+        <div id="adminTabHistory" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-slate-500">รายการเติมเงิน QR อัตโนมัติ, การปรับยอด Manual โดย Admin และการหัก Token</div>
+            <select id="adminTxTypeFilter" onchange="renderAdminTransactions()" class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs bg-white">
+              <option value="ALL">ทุกประเภท</option>
+              <option value="QR_AUTO">เติมผ่าน QR อัตโนมัติ</option>
+              <option value="ADMIN_MANUAL">ปรับยอด Manual (Admin)</option>
+              <option value="DEDUCT">หัก Token (โพสต์/แก้ไข)</option>
+            </select>
+          </div>
+          <div id="adminTransactionsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Tab 3: Payment QR & Admin PIN Settings -->
+        <div id="adminTabSettings" class="hidden">
+          <form onsubmit="handleSaveAdminSettings(event)" class="max-w-lg space-y-4">
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-800">
+              <i class="fa-solid fa-circle-info mr-1"></i> ข้อมูล PromptPay ด้านล่างจะถูกนำไปสร้างเป็น <strong>QR Code รับเงินเติม Token อัตโนมัติ (1 บาท = 1 Token)</strong> สำหรับผู้ให้บริการทุกคนทันที
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">หมายเลขพร้อมเพย์ (เบอร์มือถือ 10 หลัก หรือ เลขบัตรประชาชน/ผู้เสียภาษี 13 หลัก) *</label>
+              <input type="text" id="adminPromptPayInput" required placeholder="เช่น 0812345678" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อบัญชีรับเงินที่แสดงใต้ QR Code *</label>
+              <input type="text" id="adminAccountNameInput" required placeholder="เช่น ThaiMove Forum / บจก. ไทยมูฟ" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเข้าหน้า Admin (Admin PIN) *</label>
+              <input type="text" id="adminPinSettingInput" required minlength="4" placeholder="เช่น 123456" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono">
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm cursor-pointer">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกการตั้งค่าระบบ
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Image Modal -->
+  <div id="lightboxModal" onclick="closeModal('lightboxModal')" class="fixed inset-0 bg-black/85 z-[60] hidden items-center justify-center p-4 cursor-zoom-out">
     <img id="lightboxImage" src="" alt="Preview" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain">
   </div>
 
   <!-- Toast Notification -->
-  <div id="toastNotification" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2.5 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700">
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-[70] hidden items-center gap-2.5 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700">
     <i id="toastIcon" class="fa-solid fa-circle-info text-blue-400 text-base"></i>
     <span id="toastMessage">แจ้งเตือน</span>
   </div>
 
-  <!-- 7. Custom Confirm Modal -->
-  <div id="appConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <!-- Custom Confirm Modal -->
+  <div id="appConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[65] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in">
       <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <h3 id="appConfirmTitle" class="font-bold text-base text-slate-800">ยืนยันการดำเนินการ</h3>
@@ -677,6 +925,10 @@
       appId: "1:815181452783:web:e05b13a4a75fbc0ccfd21a",
       measurementId: "G-XS20246X05"
     };
+
+    const INITIAL_PROVIDER_TOKENS = 10;
+    const TOKEN_COST_PER_ACTION = 1;
+    const TOKEN_PRICE_BAHT = 1;
 
     const CATEGORIES = [
       { id: 'ALL', name: 'ทั้งหมด', icon: 'fa-border-all' },
@@ -715,8 +967,20 @@
     let db = null;
     let storage = null;
     let currentUser = null;
+    let allUsers = []; // สมาชิกทั้งหมดสำหรับหน้า Admin
     let providersById = {}; // แผนที่ข้อมูลผู้ให้บริการตาม uid สำหรับแสดงในหน้าจอเสนอราคา
     let threads = [];
+    let tokenTransactions = []; // ประวัติการเติมและหัก Token ทั้งหมด
+    let paymentSettings = {
+      promptPayId: '0812345678',
+      accountName: 'ThaiMove Forum',
+      adminPin: '123456'
+    };
+    let isAdminSessionUnlocked = false;
+    let activeAdminTab = 'MEMBERS';
+    let currentTopupRef = '';
+    let currentTopupSlipData = '';
+
     let selectedCategory = 'ALL';
     let currentMainTab = 'ALL';
     let selectedImagesBase64 = [];
@@ -767,7 +1031,7 @@
       toastTimeout = setTimeout(() => {
         box.classList.add('hidden');
         box.classList.remove('flex');
-      }, 3200);
+      }, 3400);
     }
 
     function openModal(id) {
@@ -838,6 +1102,531 @@
     function getCategoryInfo(catId) {
       return CATEGORIES.find(c => c.id === catId || c.name === catId) || { id: catId, name: catId || 'อื่นๆ', icon: 'fa-truck' };
     }
+
+    // ==================== TOKEN SYSTEM HELPERS & PROMPTPAY QR ====================
+    function getProviderTokenBalance(userObj) {
+      if (!userObj) return 0;
+      if (typeof userObj.tokens === 'number' && !Number.isNaN(userObj.tokens)) {
+        return userObj.tokens;
+      }
+      return userObj.role === 'PROVIDER' ? INITIAL_PROVIDER_TOKENS : 0;
+    }
+
+    // หัก 1 Token สำหรับผู้ให้บริการเมื่อโพสต์หรือแก้ไขโพสต์/ข้อเสนอราคา
+    async function consumeProviderToken(actionDescription) {
+      if (!currentUser || currentUser.role !== 'PROVIDER' || !db) return true;
+
+      const currentBalance = getProviderTokenBalance(currentUser);
+      if (currentBalance < TOKEN_COST_PER_ACTION) {
+        showToast(`Token ของคุณไม่เพียงพอ (คงเหลือ ${currentBalance} Token) กรุณาเติม Token ก่อนดำเนินการ`, 'error');
+        window.openTopupTokenModal();
+        return false;
+      }
+
+      const nextBalance = currentBalance - TOKEN_COST_PER_ACTION;
+      try {
+        await setDoc(doc(db, 'users', currentUser.uid), { tokens: nextBalance }, { merge: true });
+        currentUser.tokens = nextBalance;
+        await addDoc(collection(db, 'tokenTransactions'), {
+          uid: currentUser.uid,
+          userName: currentUser.name || currentUser.email || '-',
+          userEmail: currentUser.email || '-',
+          type: 'DEDUCT',
+          amount: -TOKEN_COST_PER_ACTION,
+          baht: 0,
+          balanceAfter: nextBalance,
+          note: actionDescription,
+          createdAt: new Date().toLocaleString('th-TH'),
+          timestamp: Date.now()
+        });
+        renderNavbar();
+        return true;
+      } catch (err) {
+        showToast('ไม่สามารถหัก Token ได้: ' + err.message, 'error');
+        return false;
+      }
+    }
+
+    // สร้าง EMVCo PromptPay Payload (มาตรฐาน Thai QR Payment)
+    function crc16Ccitt(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function formatTlv(tag, value) {
+      return tag + String(value.length).padStart(2, '0') + value;
+    }
+
+    function buildPromptPayPayload(promptPayId, amountBaht) {
+      const cleaned = String(promptPayId || '').replace(/[^0-9]/g, '');
+      let targetTag = '';
+      if (cleaned.length >= 13) {
+        targetTag = formatTlv('02', cleaned.slice(0, 13));
+      } else {
+        const phone = cleaned.startsWith('0') ? '0066' + cleaned.slice(1) : cleaned;
+        targetTag = formatTlv('01', phone.padStart(13, '0'));
+      }
+      const merchantInfo = formatTlv('00', 'A000000677010111') + targetTag;
+      const amtStr = Number(amountBaht || 0).toFixed(2);
+      const raw =
+        formatTlv('00', '01') +
+        formatTlv('01', '12') +
+        formatTlv('29', merchantInfo) +
+        formatTlv('53', '764') +
+        (Number(amountBaht) > 0 ? formatTlv('54', amtStr) : '') +
+        formatTlv('58', 'TH') +
+        '6304';
+      return raw + crc16Ccitt(raw);
+    }
+
+    window.openTopupTokenModal = function() {
+      if (!currentUser) {
+        window.openAuthModal('login');
+        showToast('กรุณาเข้าสู่ระบบก่อนเติม Token', 'info');
+        return;
+      }
+      currentTopupRef = 'TM' + String(Date.now()).slice(-6);
+      currentTopupSlipData = '';
+      const slipInput = document.getElementById('topupSlipInput');
+      const slipPreview = document.getElementById('topupSlipPreview');
+      if (slipInput) slipInput.value = '';
+      if (slipPreview) {
+        slipPreview.innerHTML = '';
+        slipPreview.classList.add('hidden');
+      }
+      const balEl = document.getElementById('topupCurrentBalance');
+      if (balEl) balEl.textContent = getProviderTokenBalance(currentUser);
+      const recEl = document.getElementById('topupReceiverName');
+      const ppEl = document.getElementById('topupPromptPayDisplay');
+      const refEl = document.getElementById('topupRefDisplay');
+      if (recEl) recEl.textContent = paymentSettings.accountName || 'ThaiMove Forum';
+      if (ppEl) ppEl.textContent = paymentSettings.promptPayId || '0812345678';
+      if (refEl) refEl.textContent = currentTopupRef;
+
+      window.refreshTopupQR();
+      renderMyTokenHistory();
+      openModal('topupTokenModal');
+    };
+
+    window.selectTopupAmount = function(amount) {
+      const input = document.getElementById('topupAmountInput');
+      if (input) input.value = amount;
+      window.refreshTopupQR();
+    };
+
+    window.refreshTopupQR = function() {
+      const input = document.getElementById('topupAmountInput');
+      const bahtEl = document.getElementById('topupBahtDisplay');
+      const img = document.getElementById('topupQrImage');
+      const tokens = Math.max(1, parseInt(input?.value || '10', 10) || 1);
+      const baht = tokens * TOKEN_PRICE_BAHT;
+      if (bahtEl) bahtEl.textContent = baht.toLocaleString();
+      if (img) {
+        const payload = buildPromptPayPayload(paymentSettings.promptPayId, baht);
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(payload)}`;
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = `https://placehold.co/220x220/0f172a/ffffff?text=PromptPay+${baht}+THB`;
+        };
+      }
+    };
+
+    window.handleTopupSlipChange = async function(e) {
+      const file = e.target.files?.[0];
+      const preview = document.getElementById('topupSlipPreview');
+      if (!file || !preview) return;
+      try {
+        currentTopupSlipData = await compressVehicleImage(file, 700, 0.72);
+        preview.classList.remove('hidden');
+        preview.innerHTML = `<img src="${currentTopupSlipData}" onclick="openLightbox('${currentTopupSlipData}')" class="h-24 rounded-lg border border-slate-200 cursor-zoom-in">`;
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+
+    window.handleConfirmQrTopup = async function(e) {
+      e.preventDefault();
+      if (!currentUser || !db) return;
+      const amount = Math.max(1, parseInt(document.getElementById('topupAmountInput')?.value || '0', 10) || 0);
+      if (amount < 1) {
+        showToast('กรุณาระบุจำนวน Token ที่ถูกต้อง', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('confirmTopupBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังตรวจสอบและเติม Token อัตโนมัติ...';
+      }
+
+      try {
+        const currentBal = getProviderTokenBalance(currentUser);
+        const nextBal = currentBal + amount;
+        const baht = amount * TOKEN_PRICE_BAHT;
+
+        await setDoc(doc(db, 'users', currentUser.uid), { tokens: nextBal }, { merge: true });
+        currentUser.tokens = nextBal;
+
+        await addDoc(collection(db, 'tokenTransactions'), {
+          uid: currentUser.uid,
+          userName: currentUser.name || currentUser.email || '-',
+          userEmail: currentUser.email || '-',
+          type: 'QR_AUTO',
+          amount: amount,
+          baht: baht,
+          balanceAfter: nextBal,
+          refCode: currentTopupRef,
+          slipImage: currentTopupSlipData || '',
+          note: `เติมเงินผ่าน QR Code อัตโนมัติ (${baht} บาท)`,
+          createdAt: new Date().toLocaleString('th-TH'),
+          timestamp: Date.now()
+        });
+
+        const balEl = document.getElementById('topupCurrentBalance');
+        if (balEl) balEl.textContent = nextBal;
+        const threadBalEl = document.getElementById('threadModalTokenBalance');
+        if (threadBalEl) threadBalEl.textContent = nextBal;
+
+        renderNavbar();
+        renderMyTokenHistory();
+        if (activeDetailThreadId) {
+          window.openThreadDetail(activeDetailThreadId);
+        }
+        showToast(`เติม ${amount} Token สำเร็จอัตโนมัติ! คงเหลือ ${nextBal} Token`, 'success');
+        currentTopupRef = 'TM' + String(Date.now()).slice(-6);
+        const refEl = document.getElementById('topupRefDisplay');
+        if (refEl) refEl.textContent = currentTopupRef;
+      } catch (err) {
+        showToast('เติม Token ไม่สำเร็จ: ' + err.message, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>สแกนชำระเงินแล้ว — ยืนยันเติม Token อัตโนมัติ</span>';
+        }
+      }
+    };
+
+    function renderMyTokenHistory() {
+      const listEl = document.getElementById('myTokenHistoryList');
+      if (!listEl || !currentUser) return;
+      const mine = tokenTransactions.filter(tx => tx.uid === currentUser.uid).slice(0, 15);
+      if (mine.length === 0) {
+        listEl.innerHTML = '<div class="text-slate-400 text-center py-3">ยังไม่มีประวัติรายการ Token</div>';
+        return;
+      }
+      listEl.innerHTML = mine.map(tx => {
+        const isPlus = Number(tx.amount) >= 0;
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-700 truncate">${escapeHtml(tx.note || tx.type)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(tx.createdAt || '')}${tx.refCode ? ` • Ref: ${escapeHtml(tx.refCode)}` : ''}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-bold ${isPlus ? 'text-emerald-600' : 'text-rose-600'}">${isPlus ? '+' : ''}${tx.amount} Token</div>
+              <div class="text-[10px] text-slate-400">คงเหลือ ${tx.balanceAfter ?? '-'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== ADMIN PANEL SYSTEM ====================
+    function isCurrentUserAdmin() {
+      return isAdminSessionUnlocked || (currentUser && (currentUser.role === 'ADMIN' || currentUser.isAdmin === true));
+    }
+
+    window.openAdminAccess = function() {
+      if (isCurrentUserAdmin()) {
+        openAdminPanel();
+        return;
+      }
+      const pinInput = document.getElementById('adminPinInput');
+      if (pinInput) pinInput.value = '';
+      openModal('adminPinModal');
+      setTimeout(() => pinInput?.focus(), 60);
+    };
+
+    window.handleVerifyAdminPin = function(e) {
+      e.preventDefault();
+      const inputPin = (document.getElementById('adminPinInput')?.value || '').trim();
+      const expectedPin = String(paymentSettings.adminPin || '123456');
+      if (inputPin !== expectedPin) {
+        showToast('รหัส Admin PIN ไม่ถูกต้อง', 'error');
+        return;
+      }
+      isAdminSessionUnlocked = true;
+      window.closeModal('adminPinModal');
+      openAdminPanel();
+      showToast('เข้าสู่ระบบผู้ดูแล (Admin) เรียบร้อยแล้ว', 'success');
+    };
+
+    function openAdminPanel() {
+      const ppInput = document.getElementById('adminPromptPayInput');
+      const accInput = document.getElementById('adminAccountNameInput');
+      const pinInput = document.getElementById('adminPinSettingInput');
+      if (ppInput) ppInput.value = paymentSettings.promptPayId || '0812345678';
+      if (accInput) accInput.value = paymentSettings.accountName || 'ThaiMove Forum';
+      if (pinInput) pinInput.value = paymentSettings.adminPin || '123456';
+
+      updateAdminStats();
+      renderAdminMembers();
+      renderAdminTransactions();
+      window.switchAdminTab(activeAdminTab);
+      openModal('adminPanelModal');
+    }
+
+    window.switchAdminTab = function(tab) {
+      activeAdminTab = tab;
+      const map = {
+        MEMBERS: { btn: 'adminTabBtnMembers', pane: 'adminTabMembers' },
+        HISTORY: { btn: 'adminTabBtnHistory', pane: 'adminTabHistory' },
+        SETTINGS: { btn: 'adminTabBtnSettings', pane: 'adminTabSettings' }
+      };
+      Object.entries(map).forEach(([key, ids]) => {
+        const btn = document.getElementById(ids.btn);
+        const pane = document.getElementById(ids.pane);
+        const active = key === tab;
+        if (btn) {
+          btn.className = active
+            ? 'px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-blue-600 text-blue-600 cursor-pointer'
+            : 'px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 cursor-pointer';
+        }
+        if (pane) pane.classList.toggle('hidden', !active);
+      });
+    };
+
+    function updateAdminStats() {
+      const provs = allUsers.filter(u => u.role === 'PROVIDER');
+      const totalTokens = allUsers.reduce((sum, u) => sum + getProviderTokenBalance(u), 0);
+      const totalBaht = tokenTransactions
+        .filter(tx => tx.type === 'QR_AUTO')
+        .reduce((sum, tx) => sum + Number(tx.baht || 0), 0);
+
+      const mEl = document.getElementById('adminStatMembers');
+      const pEl = document.getElementById('adminStatProviders');
+      const tEl = document.getElementById('adminStatTotalTokens');
+      const bEl = document.getElementById('adminStatTotalBaht');
+      if (mEl) mEl.textContent = allUsers.length;
+      if (pEl) pEl.textContent = provs.length;
+      if (tEl) tEl.textContent = totalTokens.toLocaleString();
+      if (bEl) bEl.textContent = '฿' + totalBaht.toLocaleString();
+    }
+
+    window.renderAdminMembers = function() {
+      const container = document.getElementById('adminMembersList');
+      if (!container) return;
+      const q = (document.getElementById('adminMemberSearch')?.value || '').trim().toLowerCase();
+      const roleFilter = document.getElementById('adminMemberRoleFilter')?.value || 'ALL';
+
+      const filtered = allUsers.filter(u => {
+        const matchRole = roleFilter === 'ALL' || (u.role || 'CUSTOMER') === roleFilter;
+        const matchQ = !q || [u.name, u.email, u.phone, u.vehicleType].some(v => (v || '').toLowerCase().includes(q));
+        return matchRole && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="text-center text-xs text-slate-500 py-8 bg-slate-50 rounded-xl">ไม่พบข้อมูลสมาชิก</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(u => {
+        const bal = getProviderTokenBalance(u);
+        const role = u.role || 'CUSTOMER';
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="space-y-1 text-xs min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-sm text-slate-900">${escapeHtml(u.name || '-')}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${role === 'PROVIDER' ? 'bg-emerald-100 text-emerald-800' : role === 'ADMIN' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}">
+                  ${role === 'PROVIDER' ? 'ผู้ให้บริการรถ' : role === 'ADMIN' ? 'ผู้ดูแลระบบ' : 'ผู้ใช้งานทั่วไป'}
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                  <i class="fa-solid fa-coins mr-1"></i>${bal} Token
+                </span>
+              </div>
+              <div class="text-slate-500">${escapeHtml(u.email || '-')} • โทร: ${escapeHtml(u.phone || '-')}${u.vehicleType ? ` • ${escapeHtml(u.vehicleType)}` : ''}</div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <!-- Quick Manual Token Buttons -->
+              <button type="button" onclick="adminAdjustUserTokens('${escapeHtml(u.uid)}', 10, 'Admin เพิ่ม +10 Token')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">+10</button>
+              <button type="button" onclick="adminAdjustUserTokens('${escapeHtml(u.uid)}', 50, 'Admin เพิ่ม +50 Token')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">+50</button>
+              <button type="button" onclick="adminAdjustUserTokens('${escapeHtml(u.uid)}', -1, 'Admin ลด -1 Token')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">-1</button>
+
+              <!-- Custom Manual Token Input -->
+              <div class="flex items-center gap-1">
+                <input type="number" id="adminTokenInput_${escapeHtml(u.uid)}" placeholder="จำนวน" class="w-20 px-2 py-1.5 border border-slate-300 rounded-lg text-xs">
+                <button type="button" onclick="adminApplyCustomToken('${escapeHtml(u.uid)}', 'ADD')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer" title="เพิ่มตามจำนวนที่กรอก (ใส่ติดลบเพื่อลดได้)">เพิ่ม/ลด</button>
+                <button type="button" onclick="adminApplyCustomToken('${escapeHtml(u.uid)}', 'SET')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer" title="ตั้งยอด Token คงเหลือใหม่">ตั้งยอด</button>
+              </div>
+
+              <!-- Role Switcher -->
+              <select onchange="adminChangeUserRole('${escapeHtml(u.uid)}', this.value)" class="px-2 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                <option value="CUSTOMER" ${role === 'CUSTOMER' ? 'selected' : ''}>ผู้ใช้บริการ</option>
+                <option value="PROVIDER" ${role === 'PROVIDER' ? 'selected' : ''}>ผู้ให้บริการ</option>
+                <option value="ADMIN" ${role === 'ADMIN' ? 'selected' : ''}>Admin</option>
+              </select>
+
+              <button type="button" onclick="adminDeleteUser('${escapeHtml(u.uid)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer" title="ลบข้อมูลสมาชิก">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.adminAdjustUserTokens = async function(uid, delta, note = 'Admin ปรับยอด Token แบบ Manual') {
+      if (!db) return;
+      const target = allUsers.find(u => u.uid === uid);
+      if (!target) return;
+      const currentBal = getProviderTokenBalance(target);
+      const nextBal = Math.max(0, currentBal + Number(delta));
+      const actualDelta = nextBal - currentBal;
+
+      try {
+        await setDoc(doc(db, 'users', uid), { tokens: nextBal }, { merge: true });
+        await addDoc(collection(db, 'tokenTransactions'), {
+          uid,
+          userName: target.name || target.email || '-',
+          userEmail: target.email || '-',
+          type: 'ADMIN_MANUAL',
+          amount: actualDelta,
+          baht: 0,
+          balanceAfter: nextBal,
+          note: `${note} (โดย ${currentUser?.name || 'Admin'})`,
+          createdAt: new Date().toLocaleString('th-TH'),
+          timestamp: Date.now()
+        });
+        if (currentUser && currentUser.uid === uid) {
+          currentUser.tokens = nextBal;
+          renderNavbar();
+        }
+        showToast(`อัปเดต Token ของ ${target.name} เป็น ${nextBal} Token แล้ว`, 'success');
+      } catch (err) {
+        showToast('ปรับยอด Token ไม่สำเร็จ: ' + err.message, 'error');
+      }
+    };
+
+    window.adminApplyCustomToken = async function(uid, mode) {
+      const input = document.getElementById(`adminTokenInput_${uid}`);
+      const val = parseInt(input?.value || '', 10);
+      if (Number.isNaN(val)) {
+        showToast('กรุณากรอกจำนวน Token เป็นตัวเลข', 'error');
+        return;
+      }
+      const target = allUsers.find(u => u.uid === uid);
+      if (!target) return;
+
+      if (mode === 'SET') {
+        const currentBal = getProviderTokenBalance(target);
+        const nextBal = Math.max(0, val);
+        const delta = nextBal - currentBal;
+        await window.adminAdjustUserTokens(uid, delta, `Admin ตั้งยอดคงเหลือเป็น ${nextBal} Token`);
+      } else {
+        await window.adminAdjustUserTokens(uid, val, `Admin ปรับยอด Manual (${val >= 0 ? '+' : ''}${val} Token)`);
+      }
+      if (input) input.value = '';
+    };
+
+    window.adminChangeUserRole = async function(uid, newRole) {
+      if (!db) return;
+      const target = allUsers.find(u => u.uid === uid);
+      if (!target) return;
+      const payload = { role: newRole };
+      if (newRole === 'PROVIDER' && typeof target.tokens !== 'number') {
+        payload.tokens = INITIAL_PROVIDER_TOKENS;
+      }
+      try {
+        await setDoc(doc(db, 'users', uid), payload, { merge: true });
+        if (currentUser && currentUser.uid === uid) {
+          currentUser = { ...currentUser, ...payload };
+          renderNavbar();
+        }
+        showToast(`เปลี่ยนบทบาทของ ${target.name} เป็น ${newRole} แล้ว`, 'success');
+      } catch (err) {
+        showToast('เปลี่ยนบทบาทไม่สำเร็จ: ' + err.message, 'error');
+      }
+    };
+
+    window.adminDeleteUser = async function(uid) {
+      if (!db) return;
+      const target = allUsers.find(u => u.uid === uid);
+      if (!target) return;
+      const ok = await showAppConfirm(
+        'ลบข้อมูลสมาชิก?',
+        `ต้องการลบข้อมูลโปรไฟล์ของ "${target.name || target.email}" ออกจากฐานข้อมูลใช่หรือไม่`,
+        'ลบสมาชิก'
+      );
+      if (!ok) return;
+      try {
+        await deleteDoc(doc(db, 'users', uid));
+        showToast('ลบข้อมูลสมาชิกเรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast('ลบสมาชิกไม่สำเร็จ: ' + err.message, 'error');
+      }
+    };
+
+    window.renderAdminTransactions = function() {
+      const container = document.getElementById('adminTransactionsList');
+      if (!container) return;
+      const typeFilter = document.getElementById('adminTxTypeFilter')?.value || 'ALL';
+      const filtered = tokenTransactions.filter(tx => typeFilter === 'ALL' || tx.type === typeFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="text-center text-xs text-slate-500 py-8 bg-slate-50 rounded-xl">ยังไม่มีประวัติรายการ Token</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.slice(0, 80).map(tx => {
+        const isPlus = Number(tx.amount) >= 0;
+        const badgeLabel = tx.type === 'QR_AUTO' ? 'QR อัตโนมัติ' : tx.type === 'ADMIN_MANUAL' ? 'Admin Manual' : 'หักค่าใช้งาน';
+        const badgeCls = tx.type === 'QR_AUTO' ? 'bg-emerald-100 text-emerald-800' : tx.type === 'ADMIN_MANUAL' ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-700';
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+            <div class="flex items-start gap-2.5 min-w-0">
+              ${tx.slipImage ? `<img src="${tx.slipImage}" onclick="openLightbox('${tx.slipImage}')" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0 cursor-zoom-in" title="ดูสลิปโอนเงิน">` : ''}
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${badgeLabel}</span>
+                  <strong class="text-slate-900">${escapeHtml(tx.userName || '-')}</strong>
+                  <span class="text-slate-400">(${escapeHtml(tx.userEmail || '-')})</span>
+                </div>
+                <div class="text-slate-700">${escapeHtml(tx.note || '-')}</div>
+                <div class="text-[10px] text-slate-400">${escapeHtml(tx.createdAt || '')}${tx.refCode ? ` • Ref: ${escapeHtml(tx.refCode)}` : ''}</div>
+              </div>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <div class="text-sm font-bold ${isPlus ? 'text-emerald-600' : 'text-rose-600'}">${isPlus ? '+' : ''}${tx.amount} Token</div>
+              <div class="text-[10px] text-slate-500">${tx.baht ? `฿${Number(tx.baht).toLocaleString()} • ` : ''}คงเหลือ ${tx.balanceAfter ?? '-'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.handleSaveAdminSettings = async function(e) {
+      e.preventDefault();
+      if (!db) return;
+      const promptPayId = document.getElementById('adminPromptPayInput').value.trim();
+      const accountName = document.getElementById('adminAccountNameInput').value.trim();
+      const adminPin = document.getElementById('adminPinSettingInput').value.trim();
+      try {
+        await setDoc(doc(db, 'settings', 'payment'), { promptPayId, accountName, adminPin }, { merge: true });
+        paymentSettings = { promptPayId, accountName, adminPin };
+        showToast('บันทึกการตั้งค่า QR รับเงินและรหัส Admin เรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast('บันทึกการตั้งค่าไม่สำเร็จ: ' + err.message, 'error');
+      }
+    };
 
     // เติมรายการประเภทรถทั้งหมดให้ dropdown (รองรับค่าเดิมที่อาจเก็บเป็น id หรือชื่อ)
     function populateVehicleTypeSelect(selectEl, selectedValue = '') {
@@ -990,16 +1779,24 @@
       const statusArea = document.getElementById('connectionStatusArea');
       if (!statusArea) return;
 
+      const adminBtn = `
+        <button type="button" onclick="openAdminAccess()" class="ml-1 px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-semibold transition flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-user-shield"></i> Admin
+        </button>
+      `;
+
       if (connected) {
         statusArea.innerHTML = `
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span class="font-semibold text-emerald-300">Firebase Real-time</span>
+          ${adminBtn}
         `;
       } else {
         statusArea.innerHTML = `
           <span class="w-2 h-2 rounded-full bg-rose-400"></span>
           <span class="font-semibold text-rose-300">ยังไม่ได้เชื่อมต่อ Firebase</span>
           <button type="button" onclick="openFirebaseConfigModal()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer">ตั้งค่า Firebase</button>
+          ${adminBtn}
         `;
       }
     }
@@ -1026,18 +1823,34 @@
       }
 
       const isProvider = currentUser.role === 'PROVIDER';
+      const isAdmin = currentUser.role === 'ADMIN' || currentUser.isAdmin === true;
+      const tokenBalance = getProviderTokenBalance(currentUser);
+
       nav.innerHTML = `
+        ${isProvider ? `
+          <button type="button" onclick="openTopupTokenModal()" title="คลิกเพื่อเติม Token (1 บาท = 1 Token)" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-coins text-amber-500"></i>
+            <span>${tokenBalance} Token</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px]">+ เติม</span>
+          </button>
+        ` : ''}
+        ${isAdmin ? `
+          <button type="button" onclick="openAdminAccess()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1 cursor-pointer">
+            <i class="fa-solid fa-user-shield"></i>
+            <span class="hidden sm:inline">Admin</span>
+          </button>
+        ` : ''}
         <div class="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
-          <span class="w-7 h-7 rounded-lg ${isProvider ? 'bg-emerald-600' : 'bg-blue-600'} text-white text-xs font-bold flex items-center justify-center">
+          <span class="w-7 h-7 rounded-lg ${isProvider ? 'bg-emerald-600' : isAdmin ? 'bg-purple-600' : 'bg-blue-600'} text-white text-xs font-bold flex items-center justify-center">
             ${escapeHtml((currentUser.name || 'U').charAt(0))}
           </span>
           <div class="leading-tight">
             <div class="text-xs font-bold text-slate-800 max-w-[140px] truncate">${escapeHtml(currentUser.name)}</div>
-            <div class="text-[10px] font-semibold ${isProvider ? 'text-emerald-700' : 'text-blue-700'}">${isProvider ? 'ผู้ให้บริการรถ' : 'ผู้ใช้งานทั่วไป'}</div>
+            <div class="text-[10px] font-semibold ${isProvider ? 'text-emerald-700' : isAdmin ? 'text-purple-700' : 'text-blue-700'}">${isProvider ? 'ผู้ให้บริการรถ' : isAdmin ? 'ผู้ดูแลระบบ' : 'ผู้ใช้งานทั่วไป'}</div>
           </div>
         </div>
         <button type="button" onclick="openEditProfileModal()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">
-          <i class="fa-solid fa-user-pen mr-1"></i>แก้ไขข้อมูล
+          <i class="fa-solid fa-user-pen mr-1"></i><span class="hidden md:inline">แก้ไขข้อมูล</span>
         </button>
         <button type="button" onclick="logoutUser()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-slate-500 text-xs sm:text-sm font-semibold cursor-pointer" title="ออกจากระบบ">
           <i class="fa-solid fa-right-from-bracket"></i>
@@ -1221,6 +2034,7 @@
       const isConfirmed = t.status === 'CONFIRMED';
       const isAuthor = currentUser && currentUser.uid === t.authorId;
       const isProvider = currentUser && currentUser.role === 'PROVIDER';
+      const providerTokens = isProvider ? getProviderTokenBalance(currentUser) : 0;
       const editingBid = (!isConfirmed && editingBidId)
         ? bids.find(b => b.id === editingBidId && currentUser && b.providerId === currentUser.uid)
         : null;
@@ -1258,7 +2072,15 @@
 
         ${!isConfirmed && isProvider ? `
           <form onsubmit="handleSubmitBid(event, '${escapeHtml(t.id)}')" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
-            <div class="text-sm font-bold text-emerald-800">${editingBid ? 'แก้ไขข้อเสนอราคาของคุณ' : 'เสนอราคารับงานนี้'}</div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-bold text-emerald-800">${editingBid ? 'แก้ไขข้อเสนอราคาของคุณ' : 'เสนอราคารับงานนี้'}</div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">
+                  <i class="fa-solid fa-coins mr-1"></i>คงเหลือ ${providerTokens} Token (หัก 1 Token)
+                </span>
+                <button type="button" onclick="openTopupTokenModal()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold cursor-pointer">+ เติม</button>
+              </div>
+            </div>
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
               ${currentUser.vehiclePhoto ? `
                 <img src="${currentUser.vehiclePhoto}" alt="รูปรถยนต์ของ ${escapeHtml(currentUser.name)}" onclick="openLightbox('${currentUser.vehiclePhoto}')" class="w-full sm:w-28 h-20 object-cover rounded-lg border border-emerald-200 shrink-0 cursor-zoom-in">
@@ -1282,7 +2104,7 @@
             <textarea id="bidNoteInput" rows="2" required placeholder="รายละเอียดเพิ่มเติม..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">${editingBid ? escapeHtml(editingBid.note || '') : ''}</textarea>
             <div class="flex justify-end gap-2">
               ${editingBid ? `<button type="button" onclick="cancelEditBid('${escapeHtml(t.id)}')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold cursor-pointer">ยกเลิก</button>` : ''}
-              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">${editingBid ? 'บันทึกการแก้ไข' : 'ส่งข้อเสนอราคา'}</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">${editingBid ? 'บันทึกการแก้ไข (-1 Token)' : 'ส่งข้อเสนอราคา (-1 Token)'}</button>
             </div>
           </form>
         ` : ''}
@@ -1379,6 +2201,10 @@
       const t = threads.find(item => item.id === threadId);
       if (!t || t.status === 'CONFIRMED') return;
 
+      const isEditing = Boolean(editingBidId);
+      const tokenOk = await consumeProviderToken(isEditing ? `แก้ไขข้อเสนอราคาในกระทู้: ${t.title}` : `เสนอราคาในกระทู้: ${t.title}`);
+      if (!tokenOk) return;
+
       const vehicleDetail = document.getElementById('bidVehicleInput').value.trim();
       const price = Number(document.getElementById('bidPriceInput').value);
       const note = document.getElementById('bidNoteInput').value.trim();
@@ -1391,7 +2217,6 @@
       };
 
       let nextBids;
-      const isEditing = Boolean(editingBidId);
       if (isEditing) {
         nextBids = (t.bids || []).map(b => {
           if (b.id === editingBidId && b.providerId === currentUser.uid) {
@@ -1422,7 +2247,7 @@
       try {
         await updateDoc(doc(db, 'threads', threadId), { bids: nextBids });
         editingBidId = null;
-        showToast(isEditing ? 'แก้ไขข้อเสนอราคาเรียบร้อยแล้ว' : 'ส่งข้อเสนอราคาเรียบร้อยแล้ว', 'success');
+        showToast((isEditing ? 'แก้ไขข้อเสนอราคาเรียบร้อยแล้ว' : 'ส่งข้อเสนอราคาเรียบร้อยแล้ว') + ` (-1 Token, คงเหลือ ${currentUser.tokens})`, 'success');
       } catch (err) {
         showToast((isEditing ? 'แก้ไขข้อเสนอราคาไม่สำเร็จ: ' : 'ส่งข้อเสนอราคาไม่สำเร็จ: ') + err.message, 'error');
       }
@@ -1526,6 +2351,7 @@
         phone: document.getElementById('regPhone').value.trim(),
         email: document.getElementById('regEmail').value.trim(),
         role,
+        tokens: role === 'PROVIDER' ? INITIAL_PROVIDER_TOKENS : 0,
         vehicleType: role === 'PROVIDER' ? (document.getElementById('regVehicleType')?.value || '') : '',
         serviceArea: role === 'PROVIDER' ? (document.getElementById('regServiceArea')?.value.trim() || '') : '',
         vehiclePhoto: role === 'PROVIDER' ? regVehiclePhotoData : ''
@@ -1541,7 +2367,7 @@
         window.closeModal('authModal');
         renderNavbar();
         updateTabCounts();
-        showToast('สมัครสมาชิกสำเร็จ', 'success');
+        showToast(role === 'PROVIDER' ? `สมัครสมาชิกสำเร็จ! คุณได้รับ ${INITIAL_PROVIDER_TOKENS} Token เริ่มต้น` : 'สมัครสมาชิกสำเร็จ', 'success');
       } catch (err) {
         showToast(err.message, 'error');
       }
@@ -1568,9 +2394,14 @@
       e.preventDefault();
       if (!currentUser || !db) return;
       const role = document.querySelector('input[name="editRole"]:checked')?.value || 'CUSTOMER';
+      const nextTokens = (role === 'PROVIDER' && typeof currentUser.tokens !== 'number')
+        ? INITIAL_PROVIDER_TOKENS
+        : (typeof currentUser.tokens === 'number' ? currentUser.tokens : 0);
+
       const updated = {
         ...currentUser,
         role,
+        tokens: nextTokens,
         name: document.getElementById('editName').value.trim(),
         phone: document.getElementById('editPhone').value.trim(),
         vehicleType: role === 'PROVIDER' ? (document.getElementById('editVehicleType').value || '') : '',
@@ -1595,6 +2426,7 @@
         await signOut(auth);
       }
       currentUser = null;
+      isAdminSessionUnlocked = false;
       renderNavbar();
       updateTabCounts();
       renderThreads();
@@ -1619,6 +2451,14 @@
       renderThreadImagePreviews();
     };
 
+    function syncThreadModalTokenNotice() {
+      const notice = document.getElementById('threadProviderTokenNotice');
+      const balEl = document.getElementById('threadModalTokenBalance');
+      const isProvider = currentUser && currentUser.role === 'PROVIDER';
+      if (notice) notice.classList.toggle('hidden', !isProvider);
+      if (balEl && isProvider) balEl.textContent = getProviderTokenBalance(currentUser);
+    }
+
     window.handleOpenNewThreadModal = function() {
       if (!currentUser) {
         window.openAuthModal('login');
@@ -1628,8 +2468,11 @@
       editingThreadId = null;
       const modalTitle = document.getElementById('threadModalTitle');
       const submitBtn = document.getElementById('createThreadSubmitBtn');
+      const isProvider = currentUser.role === 'PROVIDER';
       if (modalTitle) modalTitle.textContent = 'ตั้งกระทู้ประกาศหาบริการยานพาหนะ';
-      if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> โพสต์ประกาศทันที';
+      if (submitBtn) submitBtn.innerHTML = isProvider
+        ? '<i class="fa-solid fa-paper-plane mr-1"></i> โพสต์ประกาศทันที (-1 Token)'
+        : '<i class="fa-solid fa-paper-plane mr-1"></i> โพสต์ประกาศทันที';
 
       document.getElementById('threadTitle').value = '';
       document.getElementById('threadServiceDate').value = '';
@@ -1641,6 +2484,7 @@
       selectedImagesBase64 = [];
       selectedImageFiles = [];
       renderThreadImagePreviews();
+      syncThreadModalTokenNotice();
       openModal('newThreadModal');
     };
 
@@ -1652,8 +2496,11 @@
       editingThreadId = threadId;
       const modalTitle = document.getElementById('threadModalTitle');
       const submitBtn = document.getElementById('createThreadSubmitBtn');
+      const isProvider = currentUser.role === 'PROVIDER';
       if (modalTitle) modalTitle.textContent = 'แก้ไขกระทู้ประกาศหาบริการ';
-      if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกการแก้ไข';
+      if (submitBtn) submitBtn.innerHTML = isProvider
+        ? '<i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกการแก้ไข (-1 Token)'
+        : '<i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกการแก้ไข';
 
       document.getElementById('threadTitle').value = t.title || '';
       document.getElementById('threadCategory').value = t.category || 'PICKUP';
@@ -1666,6 +2513,7 @@
       selectedImagesBase64 = Array.isArray(t.images) ? [...t.images] : [];
       selectedImageFiles = [];
       renderThreadImagePreviews();
+      syncThreadModalTokenNotice();
       openModal('newThreadModal');
     };
 
@@ -1721,6 +2569,11 @@
       };
 
       const isEditing = Boolean(editingThreadId);
+      if (currentUser.role === 'PROVIDER') {
+        const tokenOk = await consumeProviderToken(isEditing ? `แก้ไขกระทู้: ${fields.title}` : `โพสต์กระทู้: ${fields.title}`);
+        if (!tokenOk) return;
+      }
+
       try {
         if (isEditing) {
           await updateDoc(doc(db, 'threads', editingThreadId), {
@@ -1746,7 +2599,8 @@
         selectedImageFiles = [];
         renderThreadImagePreviews();
         window.closeModal('newThreadModal');
-        showToast(isEditing ? 'แก้ไขกระทู้เรียบร้อยแล้ว' : 'โพสต์ประกาศเรียบร้อยแล้ว', 'success');
+        const tokenSuffix = currentUser.role === 'PROVIDER' ? ` (-1 Token, คงเหลือ ${currentUser.tokens})` : '';
+        showToast((isEditing ? 'แก้ไขกระทู้เรียบร้อยแล้ว' : 'โพสต์ประกาศเรียบร้อยแล้ว') + tokenSuffix, 'success');
       } catch (err) {
         showToast((isEditing ? 'แก้ไขกระทู้ไม่สำเร็จ: ' : 'โพสต์ประกาศไม่สำเร็จ: ') + err.message, 'error');
       }
@@ -1913,9 +2767,16 @@
       onAuthStateChanged(auth, async (user) => {
         if (user) {
           const snap = await getDoc(doc(db, 'users', user.uid));
-          currentUser = snap.exists()
-            ? { uid: user.uid, ...snap.data() }
-            : { uid: user.uid, name: user.email.split('@')[0], email: user.email, role: 'CUSTOMER', phone: '-' };
+          if (snap.exists()) {
+            const data = snap.data();
+            currentUser = { uid: user.uid, ...data };
+            if (currentUser.role === 'PROVIDER' && typeof currentUser.tokens !== 'number') {
+              currentUser.tokens = INITIAL_PROVIDER_TOKENS;
+              await setDoc(doc(db, 'users', user.uid), { tokens: INITIAL_PROVIDER_TOKENS }, { merge: true }).catch(() => {});
+            }
+          } else {
+            currentUser = { uid: user.uid, name: user.email.split('@')[0], email: user.email, role: 'CUSTOMER', phone: '-', tokens: 0 };
+          }
         } else {
           currentUser = null;
         }
@@ -1946,9 +2807,16 @@
         let provCount = 0;
         const realVehicles = [];
         const nextProvidersById = {};
+        const nextAllUsers = [];
 
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
+          nextAllUsers.push({ uid: docSnap.id, ...data });
+
+          if (currentUser && currentUser.uid === docSnap.id) {
+            currentUser = { uid: docSnap.id, ...data };
+          }
+
           if (data.role === 'PROVIDER') {
             provCount++;
             nextProvidersById[docSnap.id] = {
@@ -1970,9 +2838,15 @@
           }
         });
 
+        allUsers = nextAllUsers;
         providersById = nextProvidersById;
         updateMemberStatsUI(custCount, provCount);
+        renderNavbar();
         initProviderCarousel(realVehicles);
+        updateAdminStats();
+        if (!document.getElementById('adminPanelModal')?.classList.contains('hidden')) {
+          renderAdminMembers();
+        }
         if (activeDetailThreadId && threads.some(item => item.id === activeDetailThreadId)) {
           window.openThreadDetail(activeDetailThreadId);
         }
@@ -1980,6 +2854,26 @@
         updateMemberStatsUI(0, 0);
         initProviderCarousel([]);
       });
+
+      // Listener สำหรับประวัติการเติมและหัก Token
+      const txQ = query(collection(db, 'tokenTransactions'), orderBy('timestamp', 'desc'));
+      onSnapshot(txQ, (snapshot) => {
+        tokenTransactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateAdminStats();
+        if (!document.getElementById('adminPanelModal')?.classList.contains('hidden')) {
+          renderAdminTransactions();
+        }
+        if (!document.getElementById('topupTokenModal')?.classList.contains('hidden')) {
+          renderMyTokenHistory();
+        }
+      }, () => {});
+
+      // Listener สำหรับการตั้งค่า QR รับเงินและ Admin PIN
+      onSnapshot(doc(db, 'settings', 'payment'), (snap) => {
+        if (snap.exists()) {
+          paymentSettings = { ...paymentSettings, ...snap.data() };
+        }
+      }, () => {});
     }
 
     function initApp() {

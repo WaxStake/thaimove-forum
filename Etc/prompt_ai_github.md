@@ -33,7 +33,7 @@
 
 ```
 ช่วยนำไฟล์โปรเจกต์ทั้งหมดในโฟลเดอร์ปัจจุบันอัปโหลดขึ้นไปยัง GitHub Repository ที่มีอยู่แล้วตามลิงก์นี้:
-[วางลิงก์ GitHub Repository ของคุณที่นี่ เช่น https://github.com/username/repo-name.git]
+[https://github.com/waxloanwaxp/thaimove-forum.git]
 
 โดยดำเนินการตามขั้นตอนนี้:
 1. สร้าง `.gitignore` เพื่อกรองไฟล์ที่ไม่จำเป็นออก
