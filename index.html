@@ -130,12 +130,9 @@
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- ==================== 1. TOP STATUS BAR (MEMBER & ONLINE COUNTS) ==================== -->
-  <!-- แถบสถานะจำนวนสมาชิก ผู้ใช้บริการ ผู้ให้บริการ ทั้งหมด และจำนวนสมาชิกออนไลน์ -->
   <div id="topStatusBar" class="bg-slate-900 text-slate-200 text-xs py-2 px-4 border-b border-slate-700">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <!-- Left: Current Online/Offline Status + Admin Access -->
       <div id="connectionStatusArea" class="flex flex-wrap items-center gap-2"></div>
-      <!-- Right: Member Counts & Online Count -->
       <div id="memberStatsArea" class="flex flex-wrap items-center gap-2">
         <span class="text-slate-300">ผู้ใช้บริการ: <strong id="statCustomers" class="text-sky-300">0</strong></span>
         <span class="text-slate-600">|</span>
@@ -164,7 +161,6 @@
         </div>
       </a>
 
-      <!-- Theme Toggle + User Profile / Token / Edit Profile / Auth Buttons -->
       <div class="flex items-center gap-2">
         <button id="themeToggleBtn" type="button" onclick="toggleDarkMode()" title="สลับโหมดมืด/สว่าง" aria-label="สลับโหมดมืด/สว่าง" class="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition cursor-pointer">
           <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
@@ -179,24 +175,17 @@
     
     <!-- Hero / Action Banner พร้อมหน้าต่าง Preview รถผู้ให้บริการด้านซ้าย -->
     <div class="hero-banner rounded-2xl p-5 md:p-6 text-white shadow-lg mb-6 flex flex-col lg:flex-row items-center gap-6" style="background: linear-gradient(135deg, #0369A1 0%, #0284C7 55%, #1D4ED8 100%);">
-      <!-- ด้านซ้าย: หน้าต่าง Preview รถผู้ให้บริการแบบไดนามิก เลื่อนซ้ายไปขวา วนอัตโนมัติ -->
       <div class="w-full lg:w-[340px] shrink-0">
         <div id="providerCarouselBox" class="relative overflow-hidden rounded-xl bg-slate-900/40 border border-white/25 shadow-md backdrop-blur-xs select-none" onmouseenter="pauseProviderCarousel()" onmouseleave="resumeProviderCarousel()">
-          <!-- แทร็กภาพสไลด์ (จัดเรียงแบบเลื่อนซ้ายไปขวา) -->
           <div id="providerCarouselTrack" class="flex transition-transform duration-500 ease-out"></div>
-
-          <!-- ป้ายกำกับมุมบนซ้าย -->
           <div class="absolute top-2.5 left-2.5 bg-slate-900/75 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 pointer-events-none">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <span>รถผู้ให้บริการพร้อมรับงาน</span>
           </div>
-
-          <!-- จุดบอกตำแหน่ง (Pagination Dots) ด้านล่าง -->
           <div id="providerCarouselDots" class="absolute bottom-2.5 left-0 right-0 flex items-center justify-center gap-1.5 z-10"></div>
         </div>
       </div>
 
-      <!-- ด้านขวา: กรอบข้อความ "ต้องการหารถขนส่ง..." และปุ่มตั้งกระทู้ -->
       <div class="flex-1 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 w-full">
         <div>
           <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium mb-2 text-white">
@@ -214,7 +203,7 @@
       </div>
     </div>
 
-    <!-- Primary Navigation Tabs (3 Tabs with Real-time Badges) -->
+    <!-- Primary Navigation Tabs -->
     <div class="bg-white rounded-xl p-1.5 shadow-sm border border-slate-200 mb-5 flex flex-wrap gap-1.5">
       <button id="mainTabAll" onclick="switchMainTab('ALL')" class="flex-1 min-w-[150px] py-2.5 px-4 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow-sm cursor-pointer">
         <i class="fa-solid fa-list-ul"></i>
@@ -235,7 +224,7 @@
       </button>
     </div>
 
-    <!-- Vehicle Category Menu (2 Rows x 4 Columns = 8 Categories) & Filters -->
+    <!-- Vehicle Category Menu & Filters -->
     <div id="filterSection" class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 mb-6 space-y-4">
       <div>
         <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2.5 flex items-center justify-between">
@@ -261,12 +250,10 @@
       </div>
     </div>
 
-    <!-- Thread List Container -->
     <div id="threadListContainer" class="space-y-4"></div>
 
   </main>
 
-  <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
     <div class="max-w-6xl mx-auto px-4">
       <p class="font-medium text-slate-700 mb-1">ThaiMove Forum - กระดานกลางประกาศและเสนอราคาบริการยานพาหนะ</p>
@@ -276,7 +263,7 @@
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- Modal 1: Auth Modal (Login / Register with Password Eye Toggle) -->
+  <!-- Modal 1: Auth Modal -->
   <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in">
       <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
@@ -291,7 +278,6 @@
         <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-3 text-slate-500 hover:text-slate-700 cursor-pointer">สมัครสมาชิกใหม่</button>
       </div>
 
-      <!-- Login Form -->
       <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมล (Email)</label>
@@ -311,7 +297,6 @@
         </button>
       </form>
 
-      <!-- Register Form -->
       <form id="registerForm" onsubmit="handleRegister(event)" class="p-6 space-y-3.5 hidden max-h-[80vh] overflow-y-auto custom-scrollbar">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1.5">เลือกประเภทบัญชีผู้ใช้งาน *</label>
@@ -361,7 +346,6 @@
           </div>
         </div>
 
-        <!-- Provider Extra Fields -->
         <div id="providerExtraFields" class="hidden space-y-3 pt-2 border-t border-slate-200">
           <div class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
             <i class="fa-solid fa-id-card"></i> ข้อมูลเฉพาะผู้ให้บริการยานพาหนะ (รับฟรี 10 Token)
@@ -448,7 +432,6 @@
           <input type="tel" id="editPhone" required placeholder="08X-XXX-XXXX" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
 
-        <!-- Provider Extra Fields -->
         <div id="editProviderExtraFields" class="hidden space-y-3 pt-2 border-t border-slate-200">
           <div class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
             <i class="fa-solid fa-id-card"></i> ข้อมูลเฉพาะผู้ให้บริการยานพาหนะ
@@ -499,7 +482,6 @@
       </div>
 
       <form onsubmit="handleCreateThread(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar">
-        <!-- Token Notice for Provider -->
         <div id="threadProviderTokenNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="text-amber-800 font-semibold flex items-center gap-1.5">
             <i class="fa-solid fa-coins text-amber-500"></i>
@@ -542,7 +524,6 @@
           <textarea id="threadDescription" rows="4" required placeholder="ระบุรายละเอียดให้ชัดเจน เช่น มีตู้เย็น 1 เครื่อง, กล่องลัง 10 ใบ, ต้องการคนช่วยยกของด้วยหรือไม่..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
         </div>
 
-        <!-- Image Upload -->
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">แนบรูปภาพประกอบ (รูปสิ่งของ หน้างาน หรือจุดจอดรถ)</label>
           <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-blue-500 transition bg-slate-50/60">
@@ -583,8 +564,6 @@
     </div>
   </div>
 
-  <!-- Modal 5: Firebase Config Modal (นำออกแล้ว เนื่องจากฝังค่าไว้ในโค้ดโดยตรง) -->
-
   <!-- Modal 6: Custom Confirmation Modal (Confirm Bid) -->
   <div id="confirmBidModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in p-6 space-y-4">
@@ -621,7 +600,6 @@
       </div>
 
       <div class="p-6 overflow-y-auto custom-scrollbar space-y-5">
-        <!-- Current Balance -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
           <div>
             <div class="text-xs text-slate-500">Token คงเหลือปัจจุบัน</div>
@@ -633,7 +611,6 @@
           </div>
         </div>
 
-        <!-- Amount Selection -->
         <div class="space-y-2">
           <label class="block text-xs font-semibold text-slate-700">เลือกจำนวน Token ที่ต้องการเติม *</label>
           <div class="grid grid-cols-5 gap-2">
@@ -651,7 +628,6 @@
           </div>
         </div>
 
-        <!-- PromptPay QR Code Card -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center space-y-2.5">
           <div class="inline-flex items-center gap-1.5 bg-blue-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">
             <i class="fa-solid fa-qrcode"></i> Thai QR Payment / PromptPay
@@ -665,7 +641,6 @@
           </div>
         </div>
 
-        <!-- Optional Slip Upload & Confirm Auto Top-up -->
         <form onsubmit="handleConfirmQrTopup(event)" class="space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">แนบสลิปการโอนเงิน (ไม่บังคับ แต่ช่วยให้ Admin ตรวจสอบได้)</label>
@@ -678,7 +653,6 @@
           </button>
         </form>
 
-        <!-- My Recent Token Transactions -->
         <div class="pt-3 border-t border-slate-200 space-y-2">
           <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <i class="fa-solid fa-clock-rotate-left text-blue-600"></i> ประวัติ Token ล่าสุดของคุณ
@@ -689,7 +663,7 @@
     </div>
   </div>
 
-  <!-- Modal 8: Admin PIN Verification / First-time Setup Modal (ไม่ฝังรหัสเริ่มต้นในโค้ด) -->
+  <!-- Modal 8: Admin PIN Verification / First-time Setup Modal -->
   <div id="adminPinModal" onclick="if(event.target===this) closeModal('adminPinModal')" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden animate-fade-in">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -714,7 +688,6 @@
             </button>
           </div>
         </div>
-        <!-- ช่องยืนยันรหัสผ่าน แสดงเฉพาะตอนตั้งค่า Admin PIN ครั้งแรก -->
         <div id="adminPinConfirmWrapper" class="hidden">
           <label class="block text-xs font-semibold text-slate-700 mb-1">ยืนยัน Admin PIN อีกครั้ง *</label>
           <div class="relative">
@@ -734,10 +707,9 @@
     </div>
   </div>
 
-  <!-- Modal 9: Admin Dashboard Modal (Members, Manual Token, Top-up History, Admin & QR Settings) -->
+  <!-- Modal 9: Admin Dashboard Modal -->
   <div id="adminPanelModal" onclick="if(event.target===this) closeModal('adminPanelModal')" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-2 sm:p-4">
     <div class="bg-white rounded-2xl max-w-5xl w-full shadow-2xl overflow-hidden animate-fade-in flex flex-col max-h-[92vh]">
-      <!-- Header -->
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center text-base font-bold shrink-0">
@@ -756,7 +728,6 @@
         </div>
       </div>
 
-      <!-- Summary Stats -->
       <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
         <div class="bg-white border border-slate-200 rounded-xl p-3">
           <div class="text-[11px] text-slate-500">สมาชิกทั้งหมด</div>
@@ -776,7 +747,6 @@
         </div>
       </div>
 
-      <!-- Firestore Permission Diagnostic Banner (แสดงอัตโนมัติเมื่อ Firebase ปฏิเสธสิทธิ์เขียนข้อมูล) -->
       <div id="adminPermissionBanner" class="hidden mx-6 mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 space-y-2 shrink-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="font-bold flex items-center gap-1.5">
@@ -792,7 +762,6 @@
         </div>
       </div>
 
-      <!-- Admin Sub-Tabs -->
       <div class="px-6 pt-3 bg-white border-b border-slate-200 flex flex-wrap gap-2 shrink-0">
         <button id="adminTabBtnMembers" onclick="switchAdminTab('MEMBERS')" class="px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-blue-600 text-blue-600 cursor-pointer">
           <i class="fa-solid fa-users-gear mr-1"></i> จัดการสมาชิก &amp; เติม Token (Manual)
@@ -805,9 +774,7 @@
         </button>
       </div>
 
-      <!-- Body -->
       <div class="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4">
-        <!-- Tab 1: Members & Manual Token -->
         <div id="adminTabMembers" class="space-y-4">
           <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
             <div class="relative flex-1">
@@ -824,7 +791,6 @@
           <div id="adminMembersList" class="space-y-3"></div>
         </div>
 
-        <!-- Tab 2: Token Transactions History -->
         <div id="adminTabHistory" class="hidden space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs text-slate-500">รายการเติมเงิน QR อัตโนมัติ, การปรับยอด Manual โดย Admin และการหัก Token</div>
@@ -838,7 +804,6 @@
           <div id="adminTransactionsList" class="space-y-2.5"></div>
         </div>
 
-        <!-- Tab 3: Admin Profile & Payment QR Settings -->
         <div id="adminTabSettings" class="hidden">
           <form onsubmit="handleSaveAdminSettings(event)" class="max-w-xl space-y-4">
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-800">
@@ -880,7 +845,6 @@
         </div>
       </div>
 
-      <!-- Footer with Close Window Button -->
       <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
         <span class="text-[11px] text-slate-500">กดปุ่ม ESC หรือคลิกปุ่มด้านขวาเพื่อปิดหน้าต่างผู้ดูแล</span>
         <button type="button" onclick="closeModal('adminPanelModal')" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
@@ -928,9 +892,6 @@
     import { getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-    // =========================================================================
-    // ฝังค่า Firebase Config ของโปรเจกต์ thaimove-forum ลงในโค้ดโดยตรง
-    // =========================================================================
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBDTU3hDb7OfKw8upnJ-TUWuQXsUYzhGpg",
       authDomain: "thaimove-forum.firebaseapp.com",
@@ -953,6 +914,7 @@ service cloud.firestore {
     }
     function isAdmin() {
       return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN';
     }
     match /users/{userId} {
@@ -1014,8 +976,6 @@ service cloud.firestore {
       }
     ];
 
-    // [ความปลอดภัย] ไม่กำหนด Admin PIN เริ่มต้นแบบตายตัว (เช่น "123456") ในโค้ด
-    // หากยังไม่มี adminPin ระบบจะให้ผู้ดูแลตั้งรหัสผ่านใหม่ครั้งแรกที่เข้าใช้งาน
     function loadSavedPaymentSettings() {
       const defaults = {
         adminName: 'ผู้ดูแลระบบ ThaiMove',
@@ -1033,15 +993,14 @@ service cloud.firestore {
       return defaults;
     }
 
-    // Global State
     let auth = null;
     let db = null;
     let storage = null;
     let currentUser = null;
-    let allUsers = []; // สมาชิกทั้งหมดสำหรับหน้า Admin
-    let providersById = {}; // แผนที่ข้อมูลผู้ให้บริการตาม uid สำหรับแสดงในหน้าจอเสนอราคา
+    let allUsers = [];
+    let providersById = {};
     let threads = [];
-    let tokenTransactions = []; // ประวัติการเติมและหัก Token ทั้งหมด
+    let tokenTransactions = [];
     let paymentSettings = loadSavedPaymentSettings();
     let isAdminSessionUnlocked = false;
     let activeAdminTab = 'MEMBERS';
@@ -1054,8 +1013,8 @@ service cloud.firestore {
     let selectedImageFiles = [];
     let regVehiclePhotoData = '';
     let editVehiclePhotoData = '';
-    let editingThreadId = null; // รหัสกระทู้ที่กำลังแก้ไข (null = สร้างใหม่)
-    let editingBidId = null; // รหัสข้อเสนอราคาที่กำลังแก้ไข (null = เสนอใหม่)
+    let editingThreadId = null;
+    let editingBidId = null;
     let activeDetailThreadId = null;
     let appConfirmResolver = null;
     let toastTimeout = null;
@@ -1063,7 +1022,6 @@ service cloud.firestore {
     let currentSlideIndex = 0;
     let carouselTimer = null;
 
-    // Presence State สำหรับนับจำนวนสมาชิกออนไลน์
     const sessionPresenceId = 'sess_' + Math.random().toString(36).substring(2, 11);
     let presenceHeartbeatTimer = null;
 
@@ -1122,7 +1080,6 @@ service cloud.firestore {
       }
     };
 
-    // รองรับปุ่ม Escape เพื่อปิดหน้าต่าง Admin Modal ได้ทันที
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (!document.getElementById('adminPinModal')?.classList.contains('hidden')) {
@@ -1139,7 +1096,6 @@ service cloud.firestore {
       openModal('lightboxModal');
     };
 
-    // แสดงหน้าต่างยืนยันแบบกำหนดเองแทน confirm()
     function showAppConfirm(title, message, okLabel = 'ยืนยัน') {
       const titleEl = document.getElementById('appConfirmTitle');
       const msgEl = document.getElementById('appConfirmMessage');
@@ -1180,7 +1136,6 @@ service cloud.firestore {
       return CATEGORIES.find(c => c.id === catId || c.name === catId) || { id: catId, name: catId || 'อื่นๆ', icon: 'fa-truck' };
     }
 
-    // ==================== TOKEN SYSTEM HELPERS & PROMPTPAY QR ====================
     function getProviderTokenBalance(userObj) {
       if (!userObj) return 0;
       if (typeof userObj.tokens === 'number' && !Number.isNaN(userObj.tokens)) {
@@ -1189,7 +1144,6 @@ service cloud.firestore {
       return userObj.role === 'PROVIDER' ? INITIAL_PROVIDER_TOKENS : 0;
     }
 
-    // [แก้ไขลำดับ Token] ตรวจสอบยอด Token คงเหลือโดยยังไม่หัก เพื่อให้หักหลังบันทึกข้อมูลสำเร็จ
     function hasEnoughProviderToken() {
       if (!currentUser || currentUser.role !== 'PROVIDER') return true;
       const currentBalance = getProviderTokenBalance(currentUser);
@@ -1201,7 +1155,6 @@ service cloud.firestore {
       return true;
     }
 
-    // [แก้ไขลำดับ Token] หัก 1 Token หลังจากบันทึกข้อเสนอราคาลง Firestore สำเร็จแล้วเท่านั้น
     async function deductProviderTokenAfterSave(actionDescription) {
       if (!currentUser || currentUser.role !== 'PROVIDER' || !db) return true;
       const currentBalance = getProviderTokenBalance(currentUser);
@@ -1232,7 +1185,6 @@ service cloud.firestore {
       }
     }
 
-    // หัก 1 Token สำหรับผู้ให้บริการเมื่อโพสต์หรือแก้ไขกระทู้
     async function consumeProviderToken(actionDescription) {
       if (!currentUser || currentUser.role !== 'PROVIDER' || !db) return true;
       if (!hasEnoughProviderToken()) return false;
@@ -1243,7 +1195,6 @@ service cloud.firestore {
       return ok;
     }
 
-    // สร้าง EMVCo PromptPay Payload (มาตรฐาน Thai QR Payment)
     function crc16Ccitt(str) {
       let crc = 0xFFFF;
       for (let i = 0; i < str.length; i++) {
@@ -1440,7 +1391,6 @@ service cloud.firestore {
       }).join('');
     }
 
-    // ==================== ADMIN PANEL SYSTEM ====================
     function showAdminPermissionWarning(detailMessage) {
       const banner = document.getElementById('adminPermissionBanner');
       const textEl = document.getElementById('adminPermissionErrorText');
@@ -1472,7 +1422,6 @@ service cloud.firestore {
       return isAdminSessionUnlocked || (currentUser && (currentUser.role === 'ADMIN' || currentUser.isAdmin === true));
     }
 
-    // [ความปลอดภัย] รองรับการตั้งรหัส Admin PIN ครั้งแรก หากยังไม่มีการกำหนดรหัสในระบบ
     window.openAdminAccess = function() {
       if (isCurrentUserAdmin()) {
         openAdminPanel();
@@ -1507,7 +1456,6 @@ service cloud.firestore {
       setTimeout(() => pinInput?.focus(), 60);
     };
 
-    // [ความปลอดภัย] ตรวจสอบหรือบันทึกรหัส Admin PIN ครั้งแรกโดยไม่พึ่งรหัสเริ่มต้นแบบฝังโค้ด
     window.handleVerifyAdminPin = async function(e) {
       e.preventDefault();
       const pinInput = document.getElementById('adminPinInput');
@@ -1516,7 +1464,6 @@ service cloud.firestore {
       const expectedPin = String(paymentSettings.adminPin || '').trim();
 
       if (!expectedPin) {
-        // โหมดตั้งรหัส Admin PIN ครั้งแรก
         if (inputPin.length < 6) {
           showToast('กรุณาตั้งรหัส Admin PIN อย่างน้อย 6 ตัวอักษร', 'error');
           pinInput?.focus();
@@ -1656,13 +1603,11 @@ service cloud.firestore {
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <!-- Quick Manual Token Buttons -->
               <button type="button" onclick="adminAdjustUserTokens('${escapeHtml(u.uid)}', 10, 'Admin เพิ่ม +10 Token')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">+10</button>
               <button type="button" onclick="adminAdjustUserTokens('${escapeHtml(u.uid)}', 50, 'Admin เพิ่ม +50 Token')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">+50</button>
               <button type="button" onclick="adminAdjustUserTokens('${escapeHtml(u.uid)}', -1, 'Admin ลด -1 Token')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">-1</button>
               <button type="button" onclick="adminAdjustUserTokens('${escapeHtml(u.uid)}', -10, 'Admin ลด -10 Token')" class="px-2.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">-10</button>
 
-              <!-- Custom Manual Token Input (Separate Add / Sub / Set buttons) -->
               <div class="flex items-center gap-1">
                 <input type="number" min="0" id="adminTokenInput_${escapeHtml(u.uid)}" placeholder="จำนวน" class="w-20 px-2 py-1.5 border border-slate-300 rounded-lg text-xs">
                 <button type="button" onclick="adminApplyCustomToken('${escapeHtml(u.uid)}', 'ADD')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer" title="เพิ่ม Token ตามจำนวนที่กรอก">+ เพิ่ม</button>
@@ -1670,7 +1615,6 @@ service cloud.firestore {
                 <button type="button" onclick="adminApplyCustomToken('${escapeHtml(u.uid)}', 'SET')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer" title="ตั้งยอด Token คงเหลือใหม่">ตั้งยอด</button>
               </div>
 
-              <!-- Role Switcher -->
               <select onchange="adminChangeUserRole('${escapeHtml(u.uid)}', this.value)" class="px-2 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
                 <option value="CUSTOMER" ${role === 'CUSTOMER' ? 'selected' : ''}>ผู้ใช้บริการ</option>
                 <option value="PROVIDER" ${role === 'PROVIDER' ? 'selected' : ''}>ผู้ให้บริการ</option>
@@ -1710,7 +1654,6 @@ service cloud.firestore {
         return;
       }
 
-      // อัปเดตสถานะบนหน้าจอทันที
       target.tokens = nextBal;
       if (currentUser && currentUser.uid === uid) {
         currentUser.tokens = nextBal;
@@ -1719,7 +1662,6 @@ service cloud.firestore {
       updateAdminStats();
       renderAdminMembers();
 
-      // บันทึกประวัติธุรกรรมแยก try/catch เพื่อไม่ให้กระทบยอด Token ที่อัปเดตสำเร็จแล้ว
       const txRecord = {
         uid,
         userName: target.name || target.email || '-',
@@ -1796,11 +1738,6 @@ service cloud.firestore {
       }
     };
 
-    // [หมายเหตุด้านความปลอดภัย - การลบสมาชิก]
-    // ฝั่ง Client (Firebase Web SDK) ไม่สามารถลบบัญชี Firebase Authentication ของผู้ใช้อื่นได้โดยตรง
-    // ฟังก์ชันนี้จึงลบได้เฉพาะเอกสารโปรไฟล์ใน Firestore (คอลเลกชัน users)
-    // แนวทางลบถาวร: ให้แอดมินไปลบอีเมล/UID ใน Firebase Console > Authentication > Users
-    // หรือสร้าง Cloud Function / Backend ที่ใช้ Firebase Admin SDK (admin.auth().deleteUser(uid))
     window.adminDeleteUser = async function(uid) {
       if (!db) return;
       const target = allUsers.find(u => u.uid === uid);
@@ -1880,7 +1817,6 @@ service cloud.firestore {
       paymentSettings = { ...nextSettings };
       syncAdminSettingsForm();
 
-      // บันทึกสำรองไว้ใน localStorage ทันทีเพื่อให้ใช้งานได้ต่อเนื่องบนเครื่องนี้
       try {
         localStorage.setItem('thaimove_payment_settings', JSON.stringify(nextSettings));
       } catch {}
@@ -1911,7 +1847,6 @@ service cloud.firestore {
       }
     };
 
-    // เติมรายการประเภทรถทั้งหมดให้ dropdown (รองรับค่าเดิมที่อาจเก็บเป็น id หรือชื่อ)
     function populateVehicleTypeSelect(selectEl, selectedValue = '') {
       if (!selectEl) return;
       const vehicleCategories = CATEGORIES.filter(c => c.id !== 'ALL');
@@ -1954,7 +1889,6 @@ service cloud.firestore {
       `;
     }
 
-    // ย่อขนาดรูปถ่ายรถเพื่อให้บันทึกใน Firestore ได้อย่างเสถียร
     function compressVehicleImage(file, maxWidth = 900, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -2013,7 +1947,6 @@ service cloud.firestore {
       renderProviderVehiclePhotoPreview(mode);
     };
 
-    // สร้างเมนูหมวดหมู่ประเภทรถ 2 แถว x 4 คอลัมน์ และตัวเลือกในฟอร์มตั้งกระทู้
     function renderCategoryMenu() {
       const grid = document.getElementById('categoryGrid');
       if (grid) {
@@ -2194,7 +2127,6 @@ service cloud.firestore {
       const container = document.getElementById('threadListContainer');
       if (!container) return;
 
-      // แสดงสถานะแจ้งเตือนชัดเจนเมื่อยังไม่ได้ตั้งค่าเชื่อมต่อ Firebase
       if (!db) {
         container.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3 shadow-xs">
@@ -2203,13 +2135,8 @@ service cloud.firestore {
             </div>
             <div class="text-slate-800 font-bold text-base">ยังไม่ได้เชื่อมต่อ Firebase</div>
             <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
-              เพื่อความปลอดภัย ระบบไม่ได้ฝังค่า Firebase Config ไว้ในโค้ด กรุณาเข้าสู่เมนู <strong>Admin</strong> เพื่อตั้งค่าเชื่อมต่อ Firebase ในรูปแบบ JSON
+              ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาตรวจสอบการตั้งค่า Firebase
             </p>
-            <div>
-              <button type="button" onclick="openAdminAccess()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-sm font-semibold shadow-sm cursor-pointer">
-                <i class="fa-solid fa-user-shield mr-1.5"></i>เข้าสู่เมนู Admin เพื่อตั้งค่า Firebase
-              </button>
-            </div>
           </div>
         `;
         return;
@@ -2301,7 +2228,6 @@ service cloud.firestore {
       }).join('');
     }
 
-    // ดึงข้อมูลโปรไฟล์ผู้ให้บริการสำหรับแสดงในหน้าจอเสนอราคา (ใช้ค่าที่แนบมากับข้อเสนอและเติมจากโปรไฟล์ล่าสุด)
     function resolveBidProviderMeta(bid) {
       const profile = providersById[bid.providerId] || {};
       return {
@@ -2489,7 +2415,6 @@ service cloud.firestore {
       }
     };
 
-    // [แก้ไขข้อ 1 และ 2] ตรวจสอบความถูกต้องของข้อมูลก่อนส่ง และบันทึกข้อเสนอราคาลง Firestore สำเร็จก่อนค่อยหัก Token
     window.handleSubmitBid = async function(e, threadId) {
       e.preventDefault();
       if (!currentUser || currentUser.role !== 'PROVIDER' || !db) return;
@@ -2505,7 +2430,6 @@ service cloud.firestore {
       const vehicleDetail = (vehicleInput?.value || '').trim();
       const note = (noteInput?.value || '').trim();
 
-      // 1) ตรวจสอบข้อมูลทุกช่องก่อนส่ง เพื่อป้องกันราคา 0 หรือ ฿NaN
       if (!rawPrice || !Number.isFinite(price) || price <= 0) {
         showToast('กรุณากรอกราคาเป็นตัวเลขที่มากกว่า 0 บาท', 'error');
         priceInput?.focus();
@@ -2522,7 +2446,6 @@ service cloud.firestore {
         return;
       }
 
-      // 2) ตรวจสอบว่ามี Token คงเหลือเพียงพอ (ยังไม่หักจนกว่าจะบันทึก Firestore สำเร็จ)
       if (!hasEnoughProviderToken()) return;
 
       const isEditing = Boolean(editingBidId);
@@ -2562,7 +2485,6 @@ service cloud.firestore {
         nextBids = [...(t.bids || []), newBid];
       }
 
-      // 3) บันทึกข้อเสนอราคาลง Firestore ก่อน หากล้มเหลวจะไม่เสีย Token
       try {
         await updateDoc(doc(db, 'threads', threadId), { bids: nextBids });
         editingBidId = null;
@@ -2571,7 +2493,6 @@ service cloud.firestore {
         return;
       }
 
-      // 4) บันทึกสำเร็จแล้วจึงหัก 1 Token (หากหักไม่สำเร็จให้แจ้งเตือนแอดมินปรับยอด โดยข้อเสนอราคายังคงอยู่)
       const deducted = await deductProviderTokenAfterSave(
         isEditing ? `แก้ไขข้อเสนอราคาในกระทู้: ${t.title}` : `เสนอราคาในกระทู้: ${t.title}`
       );
@@ -3012,7 +2933,6 @@ service cloud.firestore {
     window.pauseProviderCarousel = stopProviderCarousel;
     window.resumeProviderCarousel = startProviderCarousel;
 
-    // ใช้ค่า Firebase Config ที่ฝังไว้ในโค้ดโดยตรง
     function getActiveFirebaseConfig() {
       return DEFAULT_FIREBASE_CONFIG;
     }
@@ -3162,7 +3082,6 @@ service cloud.firestore {
         initProviderCarousel([]);
       });
 
-      // Listener สำหรับประวัติการเติมและหัก Token
       const txQ = query(collection(db, 'tokenTransactions'), orderBy('timestamp', 'desc'));
       onSnapshot(txQ, (snapshot) => {
         tokenTransactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -3179,7 +3098,6 @@ service cloud.firestore {
         }
       });
 
-      // Listener สำหรับการตั้งค่า QR รับเงินและข้อมูล Admin
       onSnapshot(doc(db, 'settings', 'payment'), (snap) => {
         if (snap.exists()) {
           paymentSettings = { ...paymentSettings, ...snap.data() };
